@@ -1,0 +1,240 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { FunnelSimple } from "@phosphor-icons/react/dist/ssr";
+import { VehiculoCard } from "@/components/ui/VehiculoCard";
+import { CtaWhatsApp } from "@/components/ui/CtaWhatsApp";
+import { Pill, PillGroup, inputBase } from "@/components/ui/form";
+import {
+  aniosDisponibles,
+  marcasDisponibles,
+  precioMax,
+  vehiculos,
+} from "@/data/vehiculos";
+import { formatGs } from "@/lib/format";
+import { cn } from "@/lib/cn";
+import type { Caja } from "@/lib/types";
+
+/* ============================================================= */
+/*  S6-catalogo — Catálogo filtrable (design.md §S6)             */
+/*  Arquetipo E · denso. Filtros (aside sticky desktop / panel    */
+/*  colapsable mobile) + grilla compacta con layout-animation.    */
+/*  Distinto de S5 (B02). Estado vacío con CTA a WhatsApp.        */
+/* ============================================================= */
+
+type Orden = "relevancia" | "precio-asc" | "precio-desc";
+
+export function Catalogo() {
+  const [marca, setMarca] = useState("Todas");
+  const [caja, setCaja] = useState<"todas" | Caja>("todas");
+  const [anioMin, setAnioMin] = useState(0);
+  const [precioTope, setPrecioTope] = useState(precioMax);
+  const [orden, setOrden] = useState<Orden>("relevancia");
+  const [showFilters, setShowFilters] = useState(false);
+
+  const filtered = useMemo(() => {
+    const list = vehiculos.filter((v) => {
+      if (marca !== "Todas" && v.marca !== marca) return false;
+      if (caja !== "todas" && v.caja !== caja) return false;
+      if (anioMin && v.anio < anioMin) return false;
+      if (v.precioDesde != null && v.precioDesde > precioTope) return false;
+      return true;
+    });
+    if (orden === "precio-asc")
+      return [...list].sort((a, b) => (a.precioDesde ?? Infinity) - (b.precioDesde ?? Infinity));
+    if (orden === "precio-desc")
+      return [...list].sort((a, b) => (b.precioDesde ?? -Infinity) - (a.precioDesde ?? -Infinity));
+    return list;
+  }, [marca, caja, anioMin, precioTope, orden]);
+
+  const reset = () => {
+    setMarca("Todas");
+    setCaja("todas");
+    setAnioMin(0);
+    setPrecioTope(precioMax);
+    setOrden("relevancia");
+  };
+
+  const selectClass = cn(inputBase, "cursor-pointer py-2.5");
+
+  const filtros = (
+    <div className="flex flex-col gap-5">
+      <div>
+        <label className="eyebrow mb-2 block text-muted" htmlFor="f-marca">
+          Marca
+        </label>
+        <select
+          id="f-marca"
+          className={selectClass}
+          value={marca}
+          onChange={(e) => setMarca(e.target.value)}
+        >
+          <option>Todas</option>
+          {marcasDisponibles.map((m) => (
+            <option key={m}>{m}</option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <span className="eyebrow mb-2 block text-muted">Caja</span>
+        <PillGroup className="flex-wrap">
+          <Pill active={caja === "todas"} onClick={() => setCaja("todas")}>
+            Todas
+          </Pill>
+          <Pill active={caja === "automatica"} onClick={() => setCaja("automatica")}>
+            Automática
+          </Pill>
+          <Pill active={caja === "manual"} onClick={() => setCaja("manual")}>
+            Manual
+          </Pill>
+        </PillGroup>
+      </div>
+
+      <div>
+        <label className="eyebrow mb-2 block text-muted" htmlFor="f-anio">
+          Año desde
+        </label>
+        <select
+          id="f-anio"
+          className={selectClass}
+          value={anioMin}
+          onChange={(e) => setAnioMin(Number(e.target.value))}
+        >
+          <option value={0}>Cualquiera</option>
+          {aniosDisponibles.map((a) => (
+            <option key={a} value={a}>
+              {a}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label className="eyebrow mb-2 flex items-center justify-between text-muted" htmlFor="f-precio">
+          <span>Precio hasta</span>
+          <span className="tnum font-semibold text-cloud">{formatGs(precioTope)}</span>
+        </label>
+        <input
+          id="f-precio"
+          type="range"
+          min={40_000_000}
+          max={precioMax}
+          step={1_000_000}
+          value={precioTope}
+          onChange={(e) => setPrecioTope(Number(e.target.value))}
+          className="w-full accent-drako"
+        />
+      </div>
+
+      <div>
+        <label className="eyebrow mb-2 block text-muted" htmlFor="f-orden">
+          Ordenar
+        </label>
+        <select
+          id="f-orden"
+          className={selectClass}
+          value={orden}
+          onChange={(e) => setOrden(e.target.value as Orden)}
+        >
+          <option value="relevancia">Relevancia</option>
+          <option value="precio-asc">Menor precio</option>
+          <option value="precio-desc">Mayor precio</option>
+        </select>
+      </div>
+
+      <button
+        onClick={reset}
+        className="mt-1 self-start text-caption text-muted underline-offset-4 transition hover:text-cloud hover:underline"
+      >
+        Limpiar filtros
+      </button>
+    </div>
+  );
+
+  return (
+    <section id="S6-catalogo" className="section-pad bg-carbon">
+      <div className="container-drk">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="font-display text-display-md uppercase leading-none text-cloud">
+              Todo el stock
+            </h2>
+            <p className="mt-2 text-muted">
+              <span className="tnum font-semibold text-cloud">{filtered.length}</span>{" "}
+              {filtered.length === 1 ? "auto disponible" : "autos disponibles"}
+            </p>
+          </div>
+          <button
+            onClick={() => setShowFilters((v) => !v)}
+            aria-expanded={showFilters}
+            className="inline-flex items-center gap-2 rounded-[--radius-pill] bg-elevated px-4 py-2.5 font-semibold text-cloud ring-1 ring-border lg:hidden"
+          >
+            <FunnelSimple size={18} weight="bold" />
+            Filtros
+          </button>
+        </div>
+
+        <div className="mt-8 grid gap-8 lg:grid-cols-[260px_1fr]">
+          {/* Aside desktop */}
+          <aside className="hidden lg:block">
+            <div className="sticky top-24 rounded-[--radius-md] bg-surface p-5 ring-1 ring-border">
+              {filtros}
+            </div>
+          </aside>
+
+          {/* Panel mobile */}
+          <AnimatePresence initial={false}>
+            {showFilters && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
+                className="overflow-hidden lg:hidden"
+              >
+                <div className="rounded-[--radius-md] bg-surface p-5 ring-1 ring-border">
+                  {filtros}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Grilla */}
+          <div>
+            {filtered.length > 0 ? (
+              <motion.div
+                layout
+                className="grid grid-cols-1 gap-4 xs:grid-cols-2 xl:grid-cols-3"
+              >
+                <AnimatePresence mode="popLayout">
+                  {filtered.map((v) => (
+                    <motion.div
+                      layout
+                      key={v.id}
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.96 }}
+                      transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
+                    >
+                      <VehiculoCard vehiculo={v} variant="compacta" />
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </motion.div>
+            ) : (
+              <div className="flex flex-col items-center gap-5 rounded-[--radius-lg] bg-surface px-6 py-16 text-center ring-1 ring-border">
+                <p className="max-w-sm text-lead text-muted">
+                  No encontramos un auto con esos filtros. Escribinos y lo buscamos para
+                  vos. 🔎
+                </p>
+                <CtaWhatsApp origen="directo" label="Escribinos y lo buscamos" />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

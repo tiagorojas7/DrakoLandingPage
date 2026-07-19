@@ -1,0 +1,226 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { InstagramLogo, FacebookLogo, TiktokLogo } from "@phosphor-icons/react/dist/ssr";
+import { Isotipo } from "@/components/brand/Isotipo";
+import { AnchorLink } from "@/components/ui/AnchorLink";
+import { CtaWhatsApp } from "@/components/ui/CtaWhatsApp";
+import { site } from "@/data/site";
+import { cn } from "@/lib/cn";
+
+/* ============================================================= */
+/*  S0-nav — Full-width premium bar                               */
+/*  Transparente sobre hero → oscura + hairline al scrollear.    */
+/*  3-col grid: logo izq · links centrados · CTA der.            */
+/* ============================================================= */
+
+const LINKS = [
+  { label: "Stock",        href: "#S6-catalogo"      },
+  { label: "Cómo comprar", href: "#S9-como-comprar"  },
+  { label: "Financiación", href: "#S11-financiacion" },
+  { label: "FAQ",          href: "#S12-faq"           },
+];
+
+const SOCIALS = [
+  { icon: <TiktokLogo    size={20} weight="fill" />, url: site.socials.tiktok.url,     name: "TikTok"    },
+  { icon: <InstagramLogo size={20} weight="fill" />, url: site.socials.instagram.url,  name: "Instagram" },
+  { icon: <FacebookLogo  size={20} weight="fill" />, url: site.socials.facebook.url,   name: "Facebook"  },
+];
+
+const EASE = [0.23, 1, 0.32, 1];
+
+function Wordmark() {
+  return (
+    <AnchorLink
+      href="#top"
+      aria-label="Drako Automotores — inicio"
+      className="flex items-center gap-2.5 outline-none"
+    >
+      <Isotipo className="h-9 w-auto" />
+      <span className="flex flex-col leading-none">
+        <span className="font-display text-[1.55rem] font-black uppercase leading-[0.88] tracking-wide text-cloud">
+          Drako
+        </span>
+        <span className="text-[0.56rem] font-bold uppercase tracking-[0.32em] text-drako">
+          Automotores
+        </span>
+      </span>
+    </AnchorLink>
+  );
+}
+
+export function Nav() {
+  const [scrolled, setScrolled] = useState(false);
+  const [hidden,   setHidden]   = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    let last = window.scrollY;
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        setScrolled(y > 24);
+        setHidden(y > 300 && y > last && !menuOpen);
+        last = y;
+        ticking = false;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [menuOpen]);
+
+  return (
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-40",
+        "transition-transform duration-500 ease-[var(--ease-out)]",
+        hidden ? "-translate-y-full" : "translate-y-0"
+      )}
+    >
+      <div
+        className={cn(
+          "relative w-full px-5 md:px-8 transition-all duration-500 ease-[var(--ease-out)]",
+          scrolled
+            ? "bg-[rgba(13,11,12,0.88)] backdrop-blur-xl border-b border-border/50 shadow-[0_8px_32px_-8px_rgba(0,0,0,0.5)]"
+            : "bg-transparent border-b border-transparent"
+        )}
+      >
+        {/* Hairline rojo inferior — solo al scroll */}
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-x-0 bottom-0 h-px",
+            "bg-gradient-to-r from-transparent via-drako/50 to-transparent",
+            "transition-opacity duration-500",
+            scrolled ? "opacity-100" : "opacity-0"
+          )}
+        />
+
+        {/* 3-col grid: logo · links · cta */}
+        <nav
+          className="grid h-[64px] grid-cols-[1fr_auto_1fr] items-center gap-4"
+          aria-label="Navegación principal"
+        >
+          {/* Col 1 — logo */}
+          <Wordmark />
+
+          {/* Col 2 — desktop links (centrados) */}
+          <ul className="hidden items-center gap-7 lg:flex" role="list">
+            {LINKS.map((l) => (
+              <li key={l.href}>
+                <AnchorLink
+                  href={l.href}
+                  className="group relative text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-muted transition-colors duration-200 hover:text-cloud"
+                >
+                  {l.label}
+                  <span
+                    className="absolute -bottom-1.5 left-0 h-[2px] w-full origin-left scale-x-0 rounded-full bg-drako transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-x-100"
+                    aria-hidden
+                  />
+                </AnchorLink>
+              </li>
+            ))}
+          </ul>
+
+          {/* Col 3 — CTA + hamburger (derecha) */}
+          <div className="flex items-center justify-end gap-2.5">
+            <CtaWhatsApp
+              origen="directo"
+              variant="compact"
+              label="Escribinos"
+              className="hidden sm:inline-flex"
+            />
+
+            <button
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              className="grid h-11 w-11 place-items-center rounded-full text-cloud ring-1 ring-border transition hover:bg-white/5 lg:hidden"
+            >
+              <span className="relative block h-[18px] w-5">
+                <span
+                  className={cn(
+                    "absolute left-0 block h-0.5 w-5 rounded-full bg-current transition-all duration-300",
+                    menuOpen ? "top-2 rotate-45" : "top-0.5"
+                  )}
+                />
+                <span
+                  className={cn(
+                    "absolute left-0 block h-0.5 w-5 rounded-full bg-current transition-all duration-300",
+                    menuOpen ? "top-2 -rotate-45" : "top-[0.65rem]"
+                  )}
+                />
+              </span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      {/* Mobile overlay */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menú de navegación"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-0 flex flex-col justify-between overflow-y-auto bg-[rgba(8,6,7,0.97)] px-6 pb-10 pt-24 backdrop-blur-2xl lg:hidden"
+          >
+            <div className="flag-rule absolute inset-x-0 top-0" aria-hidden />
+
+            <nav className="flex flex-col" aria-label="Menú móvil">
+              {LINKS.map((l, i) => (
+                <motion.div
+                  key={l.href}
+                  initial={{ opacity: 0, x: -28 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.05 + i * 0.07, ease: EASE, duration: 0.5 }}
+                >
+                  <AnchorLink
+                    href={l.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center justify-between border-b border-border py-5 font-display text-[2.2rem] font-bold uppercase text-cloud transition-colors hover:text-drako"
+                  >
+                    {l.label}
+                    <span className="text-drako/60 text-2xl" aria-hidden>→</span>
+                  </AnchorLink>
+                </motion.div>
+              ))}
+            </nav>
+
+            <div className="flex flex-col gap-6 pt-8">
+              <div className="flex gap-3">
+                {SOCIALS.map((s) => (
+                  <a
+                    key={s.name}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.name}
+                    className="grid h-12 w-12 place-items-center rounded-full text-muted ring-1 ring-border transition hover:text-cloud"
+                  >
+                    {s.icon}
+                  </a>
+                ))}
+              </div>
+              <CtaWhatsApp
+                origen="directo"
+                variant="block"
+                label="Escribinos por WhatsApp"
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}

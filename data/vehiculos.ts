@@ -1,0 +1,237 @@
+import type { Vehiculo } from "@/lib/types";
+
+/* ============================================================= */
+/*  STOCK DEMO (swappable por listings reales / CMS)             */
+/*  Basado en el catálogo real observado (DMR §2): Toyota Auris,  */
+/*  Corolla, Yaris/Vitz; Subaru Impreza; Mini Cooper. Precios en  */
+/*  Gs plausibles (demo). `fotos: []` => placeholder branded.     */
+/* ============================================================= */
+
+export const vehiculos: Vehiculo[] = [
+  {
+    id: "auris-313",
+    marca: "Toyota",
+    modelo: "Auris",
+    anio: 2013,
+    ref: "313",
+    precioDesde: 62_900_000,
+    moneda: "PYG",
+    km: 96_000,
+    caja: "automatica",
+    motor: "1.5cc",
+    combustible: "nafta",
+    estado: "REC.IMPORT",
+    fotos: [],
+    destacado: true,
+    badges: ["Importado", "Automático"],
+  },
+  {
+    id: "impreza-415",
+    marca: "Subaru",
+    modelo: "Impreza",
+    anio: 2015,
+    ref: "415",
+    precioDesde: 71_000_000,
+    moneda: "PYG",
+    km: 82_000,
+    caja: "automatica",
+    motor: "2.0cc",
+    combustible: "nafta",
+    estado: "REC.IMPORT",
+    fotos: [],
+    destacado: true,
+    badges: ["Importado", "AWD"],
+  },
+  {
+    id: "corolla-502",
+    marca: "Toyota",
+    modelo: "Corolla",
+    anio: 2015,
+    ref: "502",
+    precioDesde: 78_500_000,
+    moneda: "PYG",
+    km: 74_500,
+    caja: "automatica",
+    motor: "1.8cc",
+    combustible: "nafta",
+    estado: "REC.IMPORT",
+    fotos: [],
+    destacado: true,
+    badges: ["Importado", "Full"],
+  },
+  {
+    id: "mini-cooper-s-208",
+    marca: "Mini",
+    modelo: "Cooper S",
+    anio: 2014,
+    ref: "208",
+    precioDesde: null, // => "Consultar"
+    moneda: "PYG",
+    km: 68_000,
+    caja: "automatica",
+    motor: "1.6 Turbo",
+    combustible: "nafta",
+    estado: "REC.IMPORT",
+    fotos: [],
+    destacado: false,
+    badges: ["Importado", "Turbo"],
+  },
+  {
+    id: "yaris-118",
+    marca: "Toyota",
+    modelo: "Yaris",
+    anio: 2014,
+    ref: "118",
+    precioDesde: 55_500_000,
+    moneda: "PYG",
+    km: 89_000,
+    caja: "automatica",
+    motor: "1.3cc",
+    combustible: "nafta",
+    estado: "REC.IMPORT",
+    fotos: [],
+    destacado: false,
+    badges: ["Importado"],
+  },
+  {
+    id: "vitz-071",
+    marca: "Toyota",
+    modelo: "Vitz",
+    anio: 2012,
+    ref: "071",
+    precioDesde: 48_900_000,
+    moneda: "PYG",
+    km: 104_000,
+    caja: "automatica",
+    motor: "1.0cc",
+    combustible: "nafta",
+    estado: "REC.IMPORT",
+    fotos: [],
+    destacado: false,
+    badges: ["Importado", "Bajo consumo"],
+  },
+  {
+    id: "etios-621",
+    marca: "Toyota",
+    modelo: "Etios",
+    anio: 2018,
+    ref: "621",
+    precioDesde: 74_500_000,
+    moneda: "PYG",
+    km: 61_000,
+    caja: "manual",
+    motor: "1.5cc",
+    combustible: "nafta",
+    estado: "usado",
+    fotos: [],
+    destacado: false,
+    badges: ["Único dueño"],
+  },
+  {
+    id: "corolla-389",
+    marca: "Toyota",
+    modelo: "Corolla",
+    anio: 2013,
+    ref: "389",
+    precioDesde: 69_900_000,
+    moneda: "PYG",
+    km: 98_500,
+    caja: "automatica",
+    motor: "1.8cc",
+    combustible: "nafta",
+    estado: "REC.IMPORT",
+    fotos: [],
+    destacado: false,
+    badges: ["Importado"],
+  },
+  {
+    id: "fit-244",
+    marca: "Honda",
+    modelo: "Fit",
+    anio: 2013,
+    ref: "244",
+    precioDesde: 52_900_000,
+    moneda: "PYG",
+    km: 91_000,
+    caja: "automatica",
+    motor: "1.3cc",
+    combustible: "nafta",
+    estado: "REC.IMPORT",
+    fotos: [],
+    destacado: false,
+    badges: ["Importado", "Espacioso"],
+  },
+  {
+    id: "note-517",
+    marca: "Nissan",
+    modelo: "Note",
+    anio: 2015,
+    ref: "517",
+    precioDesde: 58_900_000,
+    moneda: "PYG",
+    km: 77_000,
+    caja: "automatica",
+    motor: "1.2cc",
+    combustible: "nafta",
+    estado: "REC.IMPORT",
+    fotos: [],
+    destacado: false,
+    badges: ["Importado"],
+  },
+  {
+    id: "xv-460",
+    marca: "Subaru",
+    modelo: "XV",
+    anio: 2014,
+    ref: "460",
+    precioDesde: 82_000_000,
+    moneda: "PYG",
+    km: 85_500,
+    caja: "automatica",
+    motor: "2.0cc",
+    combustible: "nafta",
+    estado: "REC.IMPORT",
+    fotos: [],
+    destacado: false,
+    badges: ["Importado", "AWD"],
+  },
+  {
+    id: "auris-334",
+    marca: "Toyota",
+    modelo: "Auris",
+    anio: 2014,
+    ref: "334",
+    precioDesde: 66_900_000,
+    moneda: "PYG",
+    km: 88_000,
+    caja: "automatica",
+    motor: "1.5cc",
+    combustible: "hibrido",
+    estado: "REC.IMPORT",
+    fotos: [],
+    destacado: false,
+    badges: ["Importado", "Híbrido"],
+  },
+];
+
+/* — Derivados para filtros (S6) — sin hardcode en el JSX. — */
+export const destacados = vehiculos.filter((v) => v.destacado);
+
+export const marcasDisponibles = Array.from(
+  new Set(vehiculos.map((v) => v.marca))
+).sort();
+
+export const aniosDisponibles = Array.from(
+  new Set(vehiculos.map((v) => v.anio))
+).sort((a, b) => b - a);
+
+export function getVehiculo(id: string): Vehiculo | undefined {
+  return vehiculos.find((v) => v.id === id);
+}
+
+/* Rango de precios del stock (para el slider de presupuesto). */
+const precios = vehiculos
+  .map((v) => v.precioDesde)
+  .filter((p): p is number => p != null);
+export const precioMin = Math.min(...precios);
+export const precioMax = Math.max(...precios);

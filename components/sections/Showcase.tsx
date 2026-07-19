@@ -1,0 +1,246 @@
+"use client";
+
+import { useRef, useEffect, useState, useCallback } from "react";
+import { ArrowLeft, ArrowRight, ArrowDown } from "@phosphor-icons/react/dist/ssr";
+import { VehiculoCard } from "@/components/ui/VehiculoCard";
+import { AnchorLink } from "@/components/ui/AnchorLink";
+import { Reveal } from "@/components/motion/Reveal";
+import { destacados } from "@/data/vehiculos";
+import { cn } from "@/lib/cn";
+
+/* ============================================================= */
+/*  S5-showcase — Cinematic horizontal scroll                     */
+/*  Grises → color al entrar al viewport del slider.              */
+/*  Drag-to-scroll en desktop. IntersectionObserver por card.     */
+/* ============================================================= */
+
+/* — Card con efecto grises→color — */
+function CinemaCard({
+  vehiculo,
+  index,
+  priority,
+  containerRef,
+}: {
+  vehiculo: (typeof destacados)[0];
+  index: number;
+  priority: boolean;
+  containerRef: React.RefObject<HTMLDivElement | null>;
+}) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const card = cardRef.current;
+    const container = containerRef.current;
+    if (!card || !container) return;
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setRevealed(true);
+          io.disconnect();
+        }
+      },
+      { root: container, threshold: 0.25 }
+    );
+    io.observe(card);
+    return () => io.disconnect();
+  }, [containerRef]);
+
+  return (
+    <div
+      ref={cardRef}
+      className="w-[300px] shrink-0 md:w-[360px]"
+      style={{
+        filter: revealed
+          ? "grayscale(0) brightness(1)"
+          : "grayscale(1) brightness(0.55)",
+        transform: revealed ? "scale(1)" : "scale(0.97)",
+        transition: `filter 1s cubic-bezier(0.23,1,0.32,1) ${index * 0.12}s,
+                     transform 1s cubic-bezier(0.23,1,0.32,1) ${index * 0.12}s`,
+      }}
+    >
+      <VehiculoCard vehiculo={vehiculo} variant="destacada" priority={priority} />
+    </div>
+  );
+}
+
+/* — Botón de navegación — */
+function NavBtn({
+  dir,
+  disabled,
+  onClick,
+}: {
+  dir: "left" | "right";
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  const Icon = dir === "left" ? ArrowLeft : ArrowRight;
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={dir === "left" ? "Anterior" : "Siguiente"}
+      className={cn(
+        "grid h-12 w-12 place-items-center rounded-full ring-1 transition-all duration-200",
+        disabled
+          ? "cursor-not-allowed opacity-25 ring-border"
+          : "ring-border-strong text-cloud hover:bg-white/8 hover:ring-drako/50 active:scale-95"
+      )}
+    >
+      <Icon size={18} weight="bold" />
+    </button>
+  );
+}
+
+export function Showcase() {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [canLeft,  setCanLeft]  = useState(false);
+  const [canRight, setCanRight] = useState(true);
+
+  /* Drag-to-scroll */
+  const dragState = useRef({ active: false, startX: 0, scrollLeft: 0, moved: 0 });
+
+  const onPointerDown = useCallback((e: React.PointerEvent) => {
+    const el = trackRef.current;
+    if (!el) return;
+    dragState.current = { active: true, startX: e.clientX, scrollLeft: el.scrollLeft, moved: 0 };
+    el.setPointerCapture(e.pointerId);
+    el.style.cursor = "grabbing";
+  }, []);
+
+  const onPointerMove = useCallback((e: React.PointerEvent) => {
+    const d = dragState.current;
+    if (!d.active || !trackRef.current) return;
+    const delta = d.startX - e.clientX;
+    d.moved = Math.abs(delta);
+    trackRef.current.scrollLeft = d.scrollLeft + delta;
+  }, []);
+
+  const onPointerUp = useCallback((e: React.PointerEvent) => {
+    const el = trackRef.current;
+    if (!el) return;
+    dragState.current.active = false;
+    el.releasePointerCapture(e.pointerId);
+    el.style.cursor = "grab";
+  }, []);
+
+  /* Prevenir click si fue un drag real */
+  const onClickCapture = useCallback((e: React.MouseEvent) => {
+    if (dragState.current.moved > 5) e.stopPropagation();
+    dragState.current.moved = 0;
+  }, []);
+
+  /* Estado de flechas */
+  const updateArrows = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    setCanLeft(el.scrollLeft > 20);
+    setCanRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 20);
+  }, []);
+
+  const scrollBy = useCallback((dir: 1 | -1) => {
+    trackRef.current?.scrollBy({ left: dir * 380, behavior: "smooth" });
+  }, []);
+
+  return (
+    <section id="S5-showcase" className="relative overflow-hidden py-20 md:py-28">
+      {/* Fondo rojo-arriba / azul-abajo */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(55% 50% at 50% -8%, rgba(223,28,36,0.10), transparent 58%)," +
+            "radial-gradient(40% 35% at 0% 80%,  rgba(2,56,162,0.07), transparent 60%)",
+        }}
+      />
+
+      {/* "SOLO LO BUENO" decorativo de fondo */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-6 select-none overflow-hidden"
+      >
+        <p className="whitespace-nowrap text-center font-display text-[12vw] font-black uppercase leading-none tracking-tight text-white/[0.025]">
+          SOLO LO BUENO
+        </p>
+      </div>
+
+      {/* Header */}
+      <div className="container-drk relative">
+        <Reveal>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="eyebrow text-drako">Destacados de la semana</p>
+              <h2 className="mt-3 font-display text-display-md font-black uppercase leading-none text-cloud">
+                Las joyas <span className="text-drako">del salón</span>
+              </h2>
+            </div>
+            <p className="max-w-xs text-lead text-muted">
+              Seleccionados uno por uno. Recién importados, listos para entregar.
+            </p>
+          </div>
+        </Reveal>
+      </div>
+
+      {/* Slider horizontal full-width */}
+      <div className="relative mt-10">
+        {/* Fade izquierdo */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute left-0 top-0 z-10 h-full w-12 bg-gradient-to-r from-carbon to-transparent md:w-20"
+        />
+        {/* Fade derecho */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute right-0 top-0 z-10 h-full w-12 bg-gradient-to-l from-carbon to-transparent md:w-20"
+        />
+
+        <div
+          ref={trackRef}
+          onScroll={updateArrows}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onClickCapture={onClickCapture}
+          className="flex gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          style={{
+            cursor: "grab",
+            paddingLeft:  "max(1.25rem, calc(50vw - 700px))",
+            paddingRight: "max(1.25rem, calc(50vw - 700px))",
+          }}
+        >
+          {destacados.map((v, i) => (
+            <CinemaCard
+              key={v.id}
+              vehiculo={v}
+              index={i}
+              priority={i === 0}
+              containerRef={trackRef}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Controles */}
+      <div className="container-drk relative mt-8 flex items-center justify-between">
+        <div className="flex gap-2.5">
+          <NavBtn dir="left"  disabled={!canLeft}  onClick={() => scrollBy(-1)} />
+          <NavBtn dir="right" disabled={!canRight} onClick={() => scrollBy(1)}  />
+        </div>
+
+        <AnchorLink
+          href="#S6-catalogo"
+          className="group inline-flex items-center gap-2 text-[0.9rem] font-semibold text-muted transition-colors hover:text-cloud"
+        >
+          Ver todo el stock
+          <ArrowDown
+            size={17}
+            weight="bold"
+            className="text-drako transition-transform group-hover:translate-y-0.5"
+          />
+        </AnchorLink>
+      </div>
+    </section>
+  );
+}
