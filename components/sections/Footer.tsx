@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   Clock,
   FacebookLogo,
   InstagramLogo,
@@ -134,9 +135,10 @@ export function Footer() {
               href={site.address.mapLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2.5 inline-block text-[0.82rem] text-muted underline-offset-4 hover:text-cloud hover:underline"
+              className="mt-2.5 inline-flex items-center gap-1 text-[0.82rem] text-muted underline-offset-4 hover:text-cloud hover:underline"
             >
-              Ver en Google Maps →
+              Ver en Google Maps
+              <ArrowRight size={13} weight="bold" aria-hidden />
             </a>
           </div>
         </div>

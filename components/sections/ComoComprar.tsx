@@ -102,7 +102,7 @@ export function ComoComprar() {
               <motion.li
                 key={s.n}
                 className="relative flex gap-7"
-                initial={{ opacity: 0, x: -16 }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, x: -16 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.55, delay: i * 0.12, ease: EASE }}

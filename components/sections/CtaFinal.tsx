@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { CtaWhatsApp } from "@/components/ui/CtaWhatsApp";
 import { Label, FieldError, inputBase } from "@/components/ui/form";
 import { analytics } from "@/lib/analytics";
@@ -28,6 +28,7 @@ export function CtaFinal() {
   const [interes,  setInteres]  = useState("");
   const [errors,   setErrors]   = useState<{ nombre?: string; whatsapp?: string }>({});
   const [sent,     setSent]     = useState(false);
+  const reduce = useReducedMotion();
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,7 +77,7 @@ export function CtaFinal() {
       <div className="container-drk relative z-10">
         {/* Heading */}
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "0px 0px -80px 0px" }}
           transition={{ duration: 0.8, ease: EASE }}
@@ -94,7 +95,7 @@ export function CtaFinal() {
         {/* T1 CTA — dominant */}
         <motion.div
           className="mt-10 flex justify-center"
-          initial={{ opacity: 0, scale: 0.9 }}
+          initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.12, ease: EASE }}
@@ -111,7 +112,7 @@ export function CtaFinal() {
         {/* Form fallback — subordinado */}
         <motion.div
           className="mx-auto mt-14 max-w-md"
-          initial={{ opacity: 0, y: 24 }}
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.65, delay: 0.22, ease: EASE }}

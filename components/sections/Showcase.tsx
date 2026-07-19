@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, ArrowDown } from "@phosphor-icons/react/dist/ssr
 import { VehiculoCard } from "@/components/ui/VehiculoCard";
 import { AnchorLink } from "@/components/ui/AnchorLink";
 import { Reveal } from "@/components/motion/Reveal";
+import { Isotipo } from "@/components/brand/Isotipo";
 import { destacados } from "@/data/vehiculos";
 import { cn } from "@/lib/cn";
 
@@ -144,7 +145,10 @@ export function Showcase() {
   }, []);
 
   return (
-    <section id="S5-showcase" className="relative overflow-hidden py-20 md:py-28">
+    // section-pad (--section-y, tope del clamp): S5 es ancla (design.md §6,
+    // "las anclas S1/S5/S10 usan el tope"); antes tenía py-20/28 fijo, por
+    // debajo del token y sin respirar tanto como S1/S10.
+    <section id="S5-showcase" className="section-pad relative overflow-hidden">
       {/* Fondo rojo-arriba / azul-abajo */}
       <div
         aria-hidden

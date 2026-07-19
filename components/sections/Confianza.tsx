@@ -9,6 +9,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { Isotipo } from "@/components/brand/Isotipo";
 import { site } from "@/data/site";
 import { cn } from "@/lib/cn";
 
@@ -20,10 +21,10 @@ import { cn } from "@/lib/cn";
 const s = site.stats;
 
 const METRICS = [
-  { icon: <TiktokLogo size={22} weight="fill" />, value: s.tiktokFollowers,   label: "seguidores TikTok",  color: "text-cloud" },
-  { icon: <Heart       size={22} weight="fill" />, value: s.tiktokLikes,       label: "me gusta",           color: "text-drako" },
-  { icon: <FacebookLogo size={22} weight="fill" />, value: s.facebookFollowers, label: "en Facebook",        color: "text-cloud" },
-  { icon: <InstagramLogo size={22} weight="fill" />, value: s.instagramFollowers, label: "en Instagram",    color: "text-cloud" },
+  { icon: <TiktokLogo size={22} weight="fill" />, value: s.tiktokFollowers,   label: "seguidores TikTok",  color: "text-cloud",  ring: "ring-border/60",  bg: "bg-white/[0.02]" },
+  { icon: <Heart       size={22} weight="fill" />, value: s.tiktokLikes,       label: "me gusta",           color: "text-drako-bright", ring: "ring-drako/20",   bg: "bg-drako/[0.05]" },
+  { icon: <FacebookLogo size={22} weight="fill" />, value: s.facebookFollowers, label: "en Facebook",        color: "text-cloud",  ring: "ring-border/60",  bg: "bg-white/[0.02]" },
+  { icon: <InstagramLogo size={22} weight="fill" />, value: s.instagramFollowers, label: "en Instagram",    color: "text-cloud",  ring: "ring-border/60",  bg: "bg-white/[0.02]" },
 ];
 
 /* Animated count-up */
@@ -57,6 +58,7 @@ function Counter({ target, prefix = "" }: { target: number; prefix?: string }) {
 }
 
 export function Confianza() {
+  const reduce = useReducedMotion();
   return (
     <section
       id="S2-confianza"
@@ -74,12 +76,17 @@ export function Confianza() {
         }}
       />
 
+      {/* Isotipo tenue como marca de agua — refuerza identidad sin competir con las cifras */}
+      <div aria-hidden className="pointer-events-none absolute -right-10 top-1/2 hidden -translate-y-1/2 md:block">
+        <Isotipo className="w-64 opacity-[0.05] lg:w-80" />
+      </div>
+
       <div className="container-drk relative py-14 md:py-16 lg:py-20">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,20rem)_1fr] lg:items-center lg:gap-16">
 
           {/* Slogan */}
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7, ease: [0.23, 1, 0.32, 1] }}
@@ -100,13 +107,18 @@ export function Confianza() {
             {METRICS.map((m, i) => (
               <motion.div
                 key={m.label}
-                initial={{ opacity: 0, y: 20 }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.55, delay: i * 0.08, ease: [0.23, 1, 0.32, 1] }}
-                className="flex flex-col gap-2"
+                whileHover={reduce ? undefined : { y: -4, transition: { type: "spring", stiffness: 340, damping: 24 } }}
+                className={cn(
+                  "flex flex-col gap-2 rounded-[--radius-md] p-4 ring-1 transition-colors duration-300",
+                  "hover:bg-white/[0.04] hover:ring-border-strong",
+                  m.ring, m.bg
+                )}
               >
-                <span className="text-muted-2">{m.icon}</span>
+                <span className={cn(m.color, "opacity-80")}>{m.icon}</span>
                 <p className={cn("font-display text-[2rem] font-black leading-none", m.color)}>
                   <Counter target={m.value} prefix="+" />
                 </p>
@@ -116,13 +128,14 @@ export function Confianza() {
 
             {/* Highlighted — autos entregados */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.55, delay: 0.34, ease: [0.23, 1, 0.32, 1] }}
+              whileHover={reduce ? undefined : { y: -4, transition: { type: "spring", stiffness: 340, damping: 24 } }}
               className={cn(
                 "col-span-2 flex flex-col gap-2 rounded-[--radius-md] sm:col-span-1",
-                "bg-wpp/[0.07] p-4 ring-1 ring-wpp/25"
+                "bg-wpp/[0.07] p-4 ring-1 ring-wpp/25 transition-colors duration-300 hover:bg-wpp/[0.11] hover:ring-wpp/40"
               )}
             >
               <span className="text-wpp">

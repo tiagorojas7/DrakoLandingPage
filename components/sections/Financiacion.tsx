@@ -34,7 +34,7 @@ const MODOS = [
     num: "03",
     icon: <HandCoins size={28} weight="fill" />,
     titulo: "Parte de pago",
-    firma: "RECIBIMOS TU USADO",
+    firma: "RECIBIMOS TU VEHÍCULO COMO PARTE DE PAGO",
     body: "Entregás tu auto viejo y lo descontamos del nuevo. Te lo tasamos al toque, sin que tengas que venderlo por tu cuenta.",
     accent: "neutral" as const,
     stat: { big: "Auto", label: "como parte de pago" },

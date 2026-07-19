@@ -1,7 +1,7 @@
 "use client";
 
 import { Quotes, SealCheck } from "@phosphor-icons/react/dist/ssr";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { BrandImage } from "@/components/media/BrandImage";
 import { testimonios } from "@/data/testimonios";
 import { site } from "@/data/site";
@@ -15,11 +15,12 @@ const ENTREGAS = Array.from({ length: 6 }, (_, i) => i);
 const EASE = [0.23, 1, 0.32, 1] as const;
 
 export function Entregas() {
+  const reduce = useReducedMotion();
   return (
     <section id="S10-entregas" className="section-pad overflow-hidden">
       <div className="container-drk">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.65, ease: EASE }}
@@ -70,7 +71,7 @@ export function Entregas() {
           {testimonios.slice(0, 6).map((t, i) => (
             <motion.figure
               key={t.id}
-              initial={{ opacity: 0, y: 24 }}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.55, delay: i * 0.07, ease: EASE }}

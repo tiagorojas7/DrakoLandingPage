@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { InstagramLogo, FacebookLogo, TiktokLogo } from "@phosphor-icons/react/dist/ssr";
+import { InstagramLogo, FacebookLogo, TiktokLogo, ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { Isotipo } from "@/components/brand/Isotipo";
 import { AnchorLink } from "@/components/ui/AnchorLink";
 import { CtaWhatsApp } from "@/components/ui/CtaWhatsApp";
@@ -202,7 +202,7 @@ export function Nav() {
                     className="flex items-center justify-between border-b border-border py-5 font-display text-[2.2rem] font-bold uppercase text-cloud transition-colors hover:text-drako"
                   >
                     {l.label}
-                    <span className="text-drako/60 text-2xl" aria-hidden>→</span>
+                    <ArrowRight size={26} weight="bold" className="text-drako/60" aria-hidden />
                   </AnchorLink>
                 </motion.div>
               ))}

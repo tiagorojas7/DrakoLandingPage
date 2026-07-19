@@ -78,7 +78,10 @@ export function VehiculoCard({
         />
       </div>
 
-      {/* Content */}
+      {/* Content — padding intencionalmente distinto por variante (design.md §9):
+          destacada = arquetipo A inmersivo (S5, más aire, p-5); compacta =
+          arquetipo E servicio/denso (S6, grilla apretada, p-4). No es un
+          accidente de espaciado, es la diferenciación exigida por B02. */}
       <div className={cn("flex flex-1 flex-col", destacada ? "p-5" : "p-4")}>
         <div className="flex items-start justify-between gap-3">
           <h3
@@ -90,7 +93,7 @@ export function VehiculoCard({
             {v.marca} {v.modelo}
             <span className="ml-1.5 font-normal text-muted-2">{v.anio}</span>
           </h3>
-          <span className="shrink-0 rounded-[--radius-xs] bg-white/[0.05] px-2 py-1 text-[0.67rem] font-medium tracking-wide text-muted-2">
+          <span className="shrink-0 rounded-[--radius-xs] bg-white/[0.05] px-2 py-1 text-[0.67rem] font-medium tracking-wide text-muted">
             #{v.ref}
           </span>
         </div>
@@ -105,10 +108,13 @@ export function VehiculoCard({
         </div>
 
         {/* Precio + CTA */}
+        {/* Contraste AA: precio y su label son la info de conversión más crítica
+            de la card, por eso el label usa --color-muted (no muted-2) para no
+            quedar en el borde del ratio 4.5:1 a este tamaño (10.9px). */}
         <div className="mt-auto border-t border-border pt-4">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="text-[0.68rem] font-semibold uppercase tracking-wider text-muted-2">
+              <p className="text-[0.68rem] font-semibold uppercase tracking-wider text-muted">
                 {v.precioDesde == null ? "Precio" : "Desde"}
               </p>
               <p className="tnum font-display text-[1.6rem] font-black leading-none text-drako">

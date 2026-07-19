@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Faq } from "@/components/ui/Faq";
 import { CtaWhatsApp } from "@/components/ui/CtaWhatsApp";
 import { faq } from "@/data/faq";
@@ -13,6 +13,7 @@ import { faq } from "@/data/faq";
 const EASE = [0.23, 1, 0.32, 1] as const;
 
 export function FaqSection() {
+  const reduce = useReducedMotion();
   return (
     <section id="S12-faq" className="section-pad relative overflow-hidden">
       {/* Subtle background */}
@@ -29,7 +30,7 @@ export function FaqSection() {
         {/* Sticky heading */}
         <motion.div
           className="lg:sticky lg:top-24 lg:self-start"
-          initial={{ opacity: 0, x: -24 }}
+          initial={reduce ? { opacity: 0 } : { opacity: 0, x: -24 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.65, ease: EASE }}
@@ -51,7 +52,7 @@ export function FaqSection() {
 
         {/* Accordion */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.65, delay: 0.1, ease: EASE }}
