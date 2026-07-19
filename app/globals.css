@@ -339,6 +339,20 @@
   }
 }
 
+/* Respiración sutil de la grilla del hero — nunca "aurora", solo un pulso
+   de opacidad casi imperceptible, como luz cenital de showroom. */
+@keyframes hero-grid-breathe {
+
+  0%,
+  100% {
+    opacity: 0.09;
+  }
+
+  50% {
+    opacity: 0.14;
+  }
+}
+
 /* Entrada above-the-fold vía CSS (no espera hidratación → mejor LCP) */
 @keyframes rise {
   from {
