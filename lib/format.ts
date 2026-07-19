@@ -38,15 +38,3 @@ const COMBUSTIBLE_LABEL: Record<Combustible, string> = {
   hibrido: "Híbrido",
 };
 export const combustibleLabel = (c: Combustible) => COMBUSTIBLE_LABEL[c];
-
-/** Compacta para contadores: 98800 → { value: 98.8, suffix: "K" }. */
-export function compact(n: number): { value: number; suffix: string; decimals: number } {
-  if (n >= 1_000_000) return { value: n / 1_000_000, suffix: "M", decimals: 1 };
-  if (n >= 1_000) {
-    const value = n / 1_000;
-    // 98.8K con decimal, 867K sin decimal
-    const decimals = value < 100 ? 1 : 0;
-    return { value, suffix: "K", decimals };
-  }
-  return { value: n, suffix: "", decimals: 0 };
-}

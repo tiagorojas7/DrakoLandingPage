@@ -26,12 +26,19 @@ export default function OpengraphImage() {
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
           <div
             style={{
-              width: 22,
-              height: 46,
-              background: "#DF1C24",
-              transform: "skewX(-12deg)",
+              display: "flex",
+              flexDirection: "column",
+              width: 52,
+              height: 52,
+              borderRadius: 14,
+              overflow: "hidden",
+              background: "#1F1B1C",
             }}
-          />
+          >
+            <div style={{ display: "flex", flex: 1, background: "#DF1C24" }} />
+            <div style={{ display: "flex", flex: 1, background: "#EFEFEF" }} />
+            <div style={{ display: "flex", flex: 1, background: "#0238A2" }} />
+          </div>
           <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: 6 }}>
             DRAKO AUTOMOTORES
           </div>
