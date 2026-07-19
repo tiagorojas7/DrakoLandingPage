@@ -1,7 +1,7 @@
 "use client";
 
 import { GasPump, GearSix, Path as PathIcon, ArrowRight } from "@phosphor-icons/react/dist/ssr";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { BrandImage } from "@/components/media/BrandImage";
 import { useQualifier } from "@/components/qualifier/QualifierProvider";
 import { cajaLabel, combustibleLabel, formatKm, precioCorto } from "@/lib/format";
@@ -42,6 +42,7 @@ export function VehiculoCard({
   priority?: boolean;
 }) {
   const { open } = useQualifier();
+  const reduce = useReducedMotion();
   const destacada = variant === "destacada";
   const badge = v.estado === "REC.IMPORT" ? "REC.IMPORT" : undefined;
   const tone = v.marca === "Subaru" ? "blue" : v.destacado ? "red" : "carbon";
@@ -49,9 +50,11 @@ export function VehiculoCard({
   return (
     <motion.article
       whileHover={
-        destacada
-          ? { y: -6, transition: { type: "spring", stiffness: 320, damping: 22 } }
-          : { y: -3, transition: { type: "spring", stiffness: 360, damping: 26 } }
+        reduce
+          ? undefined
+          : destacada
+            ? { y: -6, transition: { type: "spring", stiffness: 320, damping: 22 } }
+            : { y: -3, transition: { type: "spring", stiffness: 360, damping: 26 } }
       }
       className={cn(
         "group relative flex flex-col overflow-hidden",

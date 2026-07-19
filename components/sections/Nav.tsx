@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { InstagramLogo, FacebookLogo, TiktokLogo } from "@phosphor-icons/react/dist/ssr";
 import { Isotipo } from "@/components/brand/Isotipo";
 import { AnchorLink } from "@/components/ui/AnchorLink";
@@ -51,6 +51,7 @@ function Wordmark() {
 }
 
 export function Nav() {
+  const reduce = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
   const [hidden,   setHidden]   = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -187,9 +188,13 @@ export function Nav() {
               {LINKS.map((l, i) => (
                 <motion.div
                   key={l.href}
-                  initial={{ opacity: 0, x: -28 }}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, x: -28 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.05 + i * 0.07, ease: EASE, duration: 0.5 }}
+                  transition={{
+                    delay: reduce ? 0 : 0.05 + i * 0.07,
+                    ease: EASE,
+                    duration: reduce ? 0.2 : 0.5,
+                  }}
                 >
                   <AnchorLink
                     href={l.href}

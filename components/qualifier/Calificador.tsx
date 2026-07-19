@@ -45,6 +45,7 @@ export function Calificador({
   const steps = modo === "tasacion" ? (["usado"] as const) : (["auto", "usado", "pago"] as const);
 
   const [step, setStep] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [useBudget, setUseBudget] = useState(!prefill?.modelo);
   const [budgetIdx, setBudgetIdx] = useState<number | null>(null);
   const [tieneUsado, setTieneUsado] = useState<boolean | undefined>(
@@ -96,8 +97,14 @@ export function Calificador({
   const isLast = step === steps.length - 1;
   const current = steps[step];
 
-  const back = () => setStep((s) => Math.max(0, s - 1));
-  const next = () => setStep((s) => Math.min(steps.length - 1, s + 1));
+  const back = () => {
+    setDirection(-1);
+    setStep((s) => Math.max(0, s - 1));
+  };
+  const next = () => {
+    setDirection(1);
+    setStep((s) => Math.min(steps.length - 1, s + 1));
+  };
 
   const submit = () => {
     if (modo === "tasacion") analytics.tasacionSubmit(perfil);
@@ -114,12 +121,15 @@ export function Calificador({
       ? "Pasanos los datos y te decimos cuánto te lo tomamos como parte de pago."
       : "3 datos rápidos y te llevamos directo al WhatsApp con todo cargado.";
 
+  // Dirección-consciente (apple-design §7 Spatial consistency): avanzar entra
+  // desde la derecha y sale por la izquierda; retroceder es el camino inverso,
+  // así el paso siempre "vuelve por donde vino".
   const stepVariants = reduce
     ? { enter: { opacity: 0 }, center: { opacity: 1 }, exit: { opacity: 0 } }
     : {
-      enter: { opacity: 0, x: 24 },
+      enter: (dir: 1 | -1) => ({ opacity: 0, x: dir * 24 }),
       center: { opacity: 1, x: 0 },
-      exit: { opacity: 0, x: -24 },
+      exit: (dir: 1 | -1) => ({ opacity: 0, x: dir * -24 }),
     };
 
   return (
@@ -182,9 +192,10 @@ export function Calificador({
 
           {/* Body */}
           <div className="min-h-[210px] flex-1 overflow-y-auto px-6 py-6">
-            <AnimatePresence mode="wait" initial={false}>
+            <AnimatePresence mode="wait" initial={false} custom={direction}>
               <motion.div
                 key={current}
+                custom={direction}
                 variants={stepVariants}
                 initial="enter"
                 animate="center"
