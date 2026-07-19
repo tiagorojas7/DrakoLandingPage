@@ -227,7 +227,7 @@ export function Catalogo() {
               <div className="flex flex-col items-center gap-5 rounded-[--radius-lg] bg-surface px-6 py-16 text-center ring-1 ring-border">
                 <p className="max-w-sm text-lead text-muted">
                   No encontramos un auto con esos filtros. Escribinos y lo buscamos para
-                  vos. 🔎
+                  vos.
                 </p>
                 <CtaWhatsApp origen="directo" label="Escribinos y lo buscamos" />
               </div>

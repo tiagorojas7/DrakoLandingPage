@@ -151,7 +151,7 @@ export function Calificador({
           <div className="flex items-start justify-between gap-4 px-6 pt-6">
             <div>
               <p className="eyebrow text-drako">
-                {modo === "tasacion" ? "🚙 Tasá tu usado" : "🚗 Calificador"}
+                {modo === "tasacion" ? "Tasá tu usado" : "Calificador"}
               </p>
               <h3 className="mt-1 font-display text-3xl text-cloud">{titulo}</h3>
               <p className="mt-1.5 max-w-sm text-caption text-muted">{subtitulo}</p>
@@ -210,9 +210,10 @@ export function Calificador({
                         <button
                           type="button"
                           onClick={() => setUseBudget(true)}
-                          className="mt-3 text-caption text-muted underline-offset-4 hover:text-cloud hover:underline"
+                          className="mt-3 inline-flex items-center gap-1 text-caption text-muted underline-offset-4 hover:text-cloud hover:underline"
                         >
-                          Buscás otra cosa? Elegí por presupuesto →
+                          ¿Buscás otra cosa? Elegí por presupuesto
+                          <ArrowRight size={14} weight="bold" aria-hidden />
                         </button>
                       </div>
                     ) : (
@@ -233,9 +234,10 @@ export function Calificador({
                           <button
                             type="button"
                             onClick={() => setUseBudget(false)}
-                            className="mt-3 text-caption text-muted underline-offset-4 hover:text-cloud hover:underline"
+                            className="mt-3 inline-flex items-center gap-1 text-caption text-muted underline-offset-4 hover:text-cloud hover:underline"
                           >
-                            ← Volver al {prefill.modelo}
+                            <ArrowLeft size={14} weight="bold" aria-hidden />
+                            Volver al {prefill.modelo}
                           </button>
                         )}
                       </div>
@@ -344,7 +346,7 @@ export function Calificador({
                     </PillGroup>
                     {formaPago === "contado" && (
                       <p className="mt-3 text-caption text-wpp">
-                        👌 Al contado te hacemos el mejor precio.
+                        Al contado te hacemos el mejor precio.
                       </p>
                     )}
 
@@ -397,8 +399,8 @@ export function Calificador({
                   origen={modo === "tasacion" ? "tasacion" : "calificador"}
                   perfil={perfil}
                   variant="compact"
-                  emoji={false}
-                  label="Escribir directo →"
+                  label="Escribir directo"
+                  withArrow
                   onActivate={onClose}
                   className="!bg-transparent !text-muted !shadow-none hover:!text-cloud hover:!shadow-none !px-0 hover:!translate-y-0"
                 />

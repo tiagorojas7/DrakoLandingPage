@@ -105,8 +105,8 @@ interface VerticalCutRevealLinesProps {
   staggerDuration?: number;
   transition?: Transition;
   className?: string;
-  lineClassName?: string | ((i: number) => string);
-  elementType?: "h1" | "h2" | "h3" | "h4" | "p";
+  lineClassName?: string | ((i: number) => string | undefined);
+  elementType?: "h1" | "h2" | "h3" | "h4" | "p" | "div";
 }
 
 export function VerticalCutRevealLines({

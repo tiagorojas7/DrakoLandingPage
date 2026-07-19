@@ -28,7 +28,7 @@ const SOCIALS = [
   { icon: <FacebookLogo  size={20} weight="fill" />, url: site.socials.facebook.url,   name: "Facebook"  },
 ];
 
-const EASE = [0.23, 1, 0.32, 1];
+const EASE = [0.23, 1, 0.32, 1] as const;
 
 function Wordmark() {
   return (
@@ -76,7 +76,13 @@ export function Nav() {
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-40",
+        "fixed inset-x-0 top-0",
+        /* z-40 en reposo (token nav sticky, design.md §3.8). Al abrir el
+           menú mobile subimos a z-60 (tier overlay/scrim) para que el
+           overlay full-screen quede SIEMPRE por encima de G-whatsapp-float
+           (z-40) y G-sticky-cta (z-45) — ambos son stacking contexts
+           hermanos más abajo en el DOM y ganarían el empate en z-40. */
+        menuOpen ? "z-[60]" : "z-40",
         "transition-transform duration-500 ease-[var(--ease-out)]",
         hidden ? "-translate-y-full" : "translate-y-0"
       )}

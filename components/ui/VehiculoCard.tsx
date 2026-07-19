@@ -121,7 +121,7 @@ export function VehiculoCard({
                 "transition-all hover:bg-elevated-2 hover:ring-drako/40 active:scale-95"
               )}
             >
-              Me interesa
+              Me interesa este
               <ArrowRight
                 size={15}
                 weight="bold"

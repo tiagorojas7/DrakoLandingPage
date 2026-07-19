@@ -144,7 +144,7 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 text-[0.82rem] text-muted-2 sm:flex-row">
           <p>© {new Date().getFullYear()} Drako Automotores. Todos los derechos reservados.</p>
-          <p>Asunción, Paraguay 🇵🇾</p>
+          <p>Asunción, Paraguay</p>
         </div>
       </div>
     </footer>

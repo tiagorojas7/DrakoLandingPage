@@ -51,7 +51,7 @@ export function buildMensaje(perfil?: Partial<LeadCalificado>): string {
   if (señales.length) lineas.push(señales.join(" "));
 
   // 3) Cierre.
-  lineas.push("Vengo de la web 🚗");
+  lineas.push("Vengo de la web");
 
   return lineas.join("\n");
 }

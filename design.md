@@ -273,6 +273,11 @@ toast ............. 80
   - `💬` **exclusivo del CTA T1** (WhatsApp).
   - `📞` contacto · `🏦` financiación · `✅` specs/confirmación · `🚙`/`🚗` auto · `📍` ubicación · `🕒` horario · `🔥` sólo en piezas de humor/entretenimiento, nunca en copy de venta.
   - Prohibido: emojis sueltos decorativos, ristras de emojis, emoji distinto para el mismo significado.
+- **Override del cliente (2026-07-18, vigente sobre lo anterior).** El cliente decidió que la landing
+  no lleva emojis en ningún punto de la UI (botones, CTAs, headings, microcopy, FAQ). La función de
+  "marcador de bloque" que cumplían los emojis pasa a la jerarquía tipográfica (eyebrow, peso, color
+  `--drk-red`) y a los íconos Phosphor ya definidos arriba — nunca a un emoji nuevo. Fase 1 (auditoría
+  UX/UI) barrió `components/`, `app/` y `data/` para dejarlos fuera del código de UI.
 
 ---
 
