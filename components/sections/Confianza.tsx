@@ -21,10 +21,10 @@ import { cn } from "@/lib/cn";
 const s = site.stats;
 
 const METRICS = [
-  { icon: <TiktokLogo size={22} weight="fill" />, value: s.tiktokFollowers,   label: "seguidores TikTok",  color: "text-cloud",  ring: "ring-border/60",  bg: "bg-white/[0.02]" },
-  { icon: <Heart       size={22} weight="fill" />, value: s.tiktokLikes,       label: "me gusta",           color: "text-drako-bright", ring: "ring-drako/20",   bg: "bg-drako/[0.05]" },
-  { icon: <FacebookLogo size={22} weight="fill" />, value: s.facebookFollowers, label: "en Facebook",        color: "text-cloud",  ring: "ring-border/60",  bg: "bg-white/[0.02]" },
-  { icon: <InstagramLogo size={22} weight="fill" />, value: s.instagramFollowers, label: "en Instagram",    color: "text-cloud",  ring: "ring-border/60",  bg: "bg-white/[0.02]" },
+  { icon: <TiktokLogo size={22} weight="fill" />, value: s.tiktokFollowers,   label: "seguidores TikTok",  color: "text-cloud" },
+  { icon: <Heart       size={22} weight="fill" />, value: s.tiktokLikes,       label: "me gusta",           color: "text-drako-bright" },
+  { icon: <FacebookLogo size={22} weight="fill" />, value: s.facebookFollowers, label: "en Facebook",        color: "text-cloud" },
+  { icon: <InstagramLogo size={22} weight="fill" />, value: s.instagramFollowers, label: "en Instagram",    color: "text-cloud" },
 ];
 
 /* Animated count-up */
@@ -112,11 +112,7 @@ export function Confianza() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.55, delay: i * 0.08, ease: [0.23, 1, 0.32, 1] }}
                 whileHover={reduce ? undefined : { y: -4, transition: { type: "spring", stiffness: 340, damping: 24 } }}
-                className={cn(
-                  "flex flex-col gap-2 rounded-[--radius-md] p-4 ring-1 transition-colors duration-300",
-                  "hover:bg-white/[0.04] hover:ring-border-strong",
-                  m.ring, m.bg
-                )}
+                className="flex flex-col gap-2 p-4"
               >
                 <span className={cn(m.color, "opacity-80")}>{m.icon}</span>
                 <p className={cn("font-display text-[2rem] font-black leading-none", m.color)}>

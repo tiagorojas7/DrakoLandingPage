@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion, type Transition } from "motion/react";
 import { cn } from "@/lib/cn";
 
@@ -121,6 +121,18 @@ export function VerticalCutRevealLines({
   const inView = useInView(ref, { once: true, margin: "0px 0px -40px 0px" });
   const reduce = useReducedMotion();
 
+  /* Red de seguridad: este componente solo se usa en el titular del hero,
+     que siempre está sobre el fold (visible sin scroll). Si el
+     IntersectionObserver no llega a disparar por cualquier motivo, no
+     puede quedar el titular principal invisible para siempre — se fuerza
+     la revelación a los 500ms si `inView` no llegó antes. */
+  const [forceShow, setForceShow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setForceShow(true), 500);
+    return () => clearTimeout(t);
+  }, []);
+  const shouldShow = inView || forceShow;
+
   return (
     // @ts-expect-error — dynamic element
     <El ref={ref} className={cn("block", className)}>
@@ -135,9 +147,9 @@ export function VerticalCutRevealLines({
           >
             <motion.span
               className={cn("block will-change-transform", lineCls)}
-              initial={{ y: "110%", opacity: 0 }}
+              initial={reduce ? false : { y: "110%", opacity: 0 }}
               animate={
-                inView
+                reduce || shouldShow
                   ? { y: "0%", opacity: 1 }
                   : { y: "110%", opacity: 0 }
               }

@@ -82,10 +82,10 @@ export function CtaFinal() {
           viewport={{ once: true, margin: "0px 0px -80px 0px" }}
           transition={{ duration: 0.8, ease: EASE }}
         >
-          <h2 className="mx-auto max-w-3xl font-display text-display-lg font-black uppercase leading-[0.92] text-cloud">
+          <h2 className="mx-auto max-w-3xl font-display text-display-lg font-extrabold uppercase leading-[0.92] text-cloud">
             ¿Todavía no{" "}
             <br className="hidden sm:block" />
-            <span className="text-drako">te decidís?</span>
+            <span className="font-black text-drako">te decidís?</span>
           </h2>
           <p className="mx-auto mt-5 max-w-lg text-lead text-muted">
             El auto que buscás no va a esperar. Escribinos ahora y cerralo hoy.

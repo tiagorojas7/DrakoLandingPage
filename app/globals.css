@@ -14,15 +14,17 @@
 
   /* — Base oscura: carbón cálido, familia DMR (§3.1). Namespaced
        para NO pisar los defaults de Tailwind (red/blue). — */
-  --color-carbon: #0f0d0e;
-  /* fondo base de página — carbón profundo, casi negro cálido */
-  --color-surface: #171314;
+  --color-carbon: #1f1b1c;
+  /* fondo base de página — carbón cálido DMR §3.1, textual: "da solidez
+     sin la frialdad de un negro absoluto". Antes #0f0d0e (más frío/oscuro
+     de lo que pedía la marca — corregido, propuesta de rediseño §Hallazgo C). */
+  --color-surface: #282324;
   /* superficie: cards de servicio, nav sólido */
-  --color-elevated: #201b1c;
+  --color-elevated: #322c2d;
   /* superficie elevada: cards destacadas, inputs */
-  --color-elevated-2: #2b2425;
+  --color-elevated-2: #3d3637;
   /* elevación 2 / hover de superficie */
-  --color-ink: #080607;
+  --color-ink: #141112;
   /* footer / el más oscuro dentro de la familia cálida */
 
   /* — Identidad (NO son colores de acción/CTA) — */
@@ -336,20 +338,6 @@
 
   50% {
     transform: translateY(-6px);
-  }
-}
-
-/* Respiración sutil de la grilla del hero — nunca "aurora", solo un pulso
-   de opacidad casi imperceptible, como luz cenital de showroom. */
-@keyframes hero-grid-breathe {
-
-  0%,
-  100% {
-    opacity: 0.09;
-  }
-
-  50% {
-    opacity: 0.14;
   }
 }
 

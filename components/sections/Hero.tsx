@@ -1,28 +1,64 @@
 "use client";
 
-import { ArrowDown, CheckCircle } from "@phosphor-icons/react/dist/ssr";
-import { HeroBackdrop } from "./hero/HeroBackdrop";
+import { ArrowDown, CheckCircle, SealCheck } from "@phosphor-icons/react/dist/ssr";
+import { BrandImage } from "@/components/media/BrandImage";
 import { HeroCtas } from "./hero/HeroCtas";
-import { HeroPhoto } from "./hero/HeroPhoto";
 import { VerticalCutRevealLines } from "@/components/ui/vertical-cut-reveal";
+import { site } from "@/data/site";
 
 /* ============================================================= */
-/*  S1-hero — Hero editorial split (Silk Aurora backdrop)        */
-/*  Titular kinético con VerticalCutReveal + foto + shader Drako  */
+/*  S1-hero — Retrato editorial full-bleed (propuesta de rediseño */
+/*  §1, Dirección 1). La foto ES el fondo, no una card enmarcada. */
+/*  Título anclado abajo-izquierda sobre un solo scrim vertical — */
+/*  la técnica de portada de revista, no un panel técnico.        */
+/*  Funciona igual con el placeholder de marca que con foto real. */
 /* ============================================================= */
 
 export function Hero() {
   return (
     <section
       id="S1-hero"
-      className="relative flex min-h-[100dvh] items-center overflow-hidden pt-28 lg:pt-24"
+      className="relative flex min-h-[100dvh] items-end overflow-hidden"
     >
-      <HeroBackdrop />
+      {/* Foto outcome a pantalla completa */}
+      <BrandImage
+        priority
+        alt="Cliente feliz recibiendo su auto frente al local de Drako Automotores"
+        label="Foto de entrega"
+        sublabel="Cliente + su nuevo auto frente al local"
+        tone="red"
+        className="absolute inset-0 h-full w-full"
+        rounded="rounded-none"
+        sizes="100vw"
+      />
 
-      <div className="container-drk relative z-10 grid items-center gap-12 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
-        {/* Left — texto */}
+      {/* Scrim único — sólido en la base, transparente arriba. Portada
+          editorial, no la instrumentación técnica del intento anterior. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(to top, rgba(20,17,18,0.97) 0%, rgba(20,17,18,0.82) 26%, rgba(20,17,18,0.32) 56%, transparent 82%)," +
+            "linear-gradient(to right, rgba(20,17,18,0.55) 0%, transparent 48%)",
+        }}
+      />
+
+      {/* Badge flotante de prueba social — arriba a la derecha, lejos del título */}
+      <div className="absolute right-5 top-24 z-20 hidden items-center gap-3 rounded-[--radius-md] border border-border-strong bg-[rgba(23,19,20,0.85)] p-3.5 pr-5 shadow-[var(--shadow-amb)] backdrop-blur sm:flex lg:top-28">
+        <span className="grid h-11 w-11 place-items-center rounded-full bg-wpp/15 text-wpp">
+          <SealCheck size={24} weight="fill" />
+        </span>
+        <div>
+          <p className="tnum font-display text-2xl font-bold leading-none text-cloud">
+            +{site.stats.entregas}
+          </p>
+          <p className="text-[0.8rem] text-muted">autos entregados</p>
+        </div>
+      </div>
+
+      <div className="container-drk relative z-10 w-full pb-16 pt-32 lg:pb-20">
         <div className="max-w-2xl">
-
           {/* Eyebrow */}
           <div className="rise flex items-center gap-3" style={{ animationDelay: "0.05s" }}>
             <span className="h-[18px] w-0.5 bg-drako" aria-hidden />
@@ -76,11 +112,6 @@ export function Hero() {
               NO TRABAJAMOS CONSIGNACIÓN
             </span>
           </p>
-        </div>
-
-        {/* Right — foto outcome */}
-        <div className="rise" style={{ animationDelay: "0.38s" }}>
-          <HeroPhoto />
         </div>
       </div>
 

@@ -14,6 +14,15 @@ import { site } from "@/data/site";
 const ENTREGAS = Array.from({ length: 6 }, (_, i) => i);
 const EASE = [0.23, 1, 0.32, 1] as const;
 
+/* Rotación de 3 tonos (no 2) + leve variación de encuadre por tile —          */
+/* para que el marquee de placeholders no lea como "12 copias idénticas".      */
+const TILE_TONES = ["carbon", "red", "blue"] as const;
+const TILE_FRAMING = [
+  "scale-100",
+  "scale-[1.04] -translate-y-0.5",
+  "scale-[0.97] translate-y-0.5",
+];
+
 export function Entregas() {
   const reduce = useReducedMotion();
   return (
@@ -56,9 +65,10 @@ export function Entregas() {
                 label="Foto de entrega"
                 sublabel="Cliente + vendedor frente al local"
                 aspect="4 / 5"
-                tone={i % 2 === 0 ? "red" : "carbon"}
+                tone={TILE_TONES[i % TILE_TONES.length]}
                 rounded="rounded-[--radius-md]"
                 sizes="280px"
+                className={TILE_FRAMING[i % TILE_FRAMING.length]}
               />
             </div>
           ))}

@@ -82,8 +82,8 @@ export function ComoComprar() {
       <div className="container-drk relative">
         <Reveal>
           <p className="eyebrow text-drako">Cómo comprar</p>
-          <h2 className="mt-3 font-display text-display-md font-black uppercase leading-none text-cloud">
-            3 pasos y te lo llevás.
+          <h2 className="mt-3 font-display text-display-md font-extrabold uppercase leading-none text-cloud">
+            3 pasos y <span className="font-black">te lo llevás.</span>
           </h2>
         </Reveal>
 
