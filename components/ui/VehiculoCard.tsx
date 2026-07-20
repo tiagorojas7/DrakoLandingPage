@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { GasPump, GearSix, Path as PathIcon, ArrowRight } from "@phosphor-icons/react/dist/ssr";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BrandImage } from "@/components/media/BrandImage";
 import { useQualifier } from "@/components/qualifier/QualifierProvider";
 import { cajaLabel, combustibleLabel, formatKm, precioCorto } from "@/lib/format";
@@ -11,7 +12,14 @@ import type { Vehiculo } from "@/lib/types";
 /* ============================================================= */
 /*  C-vehiculo-card — 2 variantes + hover magnético + precio glow*/
 /*  destacada (S5, editorial) / compacta (S6, grilla densa).     */
+/*  Ciclo automático de fotos por card (independiente, no sync   */
+/*  con otras cards): setInterval avanza photoIndex ~2.8s con    */
+/*  wraparound, pausa en hover, crossfade con AnimatePresence,   */
+/*  respeta prefers-reduced-motion (fija fotos[0], sin ciclar).  */
 /* ============================================================= */
+
+const EASE = [0.23, 1, 0.32, 1] as const;
+const PHOTO_INTERVAL = 2800;
 
 function prefill(v: Vehiculo) {
   return {
@@ -46,9 +54,28 @@ export function VehiculoCard({
   const destacada = variant === "destacada";
   const badge = v.estado === "REC.IMPORT" ? "REC.IMPORT" : undefined;
   const tone = v.marca === "Subaru" ? "blue" : v.destacado ? "red" : "carbon";
+  const fotos = v.fotos;
+  const aspect = destacada ? "16 / 10" : "4 / 3";
+
+  /* Ciclo de fotos: cada card lo maneja de forma independiente (sin
+     estado compartido), por eso no parpadean sincronizadas entre sí. */
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const [hovering, setHovering] = useState(false);
+
+  useEffect(() => {
+    if (reduce || hovering || fotos.length <= 1) return;
+    const id = setInterval(() => {
+      setPhotoIndex((i) => (i + 1) % fotos.length);
+    }, PHOTO_INTERVAL);
+    return () => clearInterval(id);
+  }, [reduce, hovering, fotos.length]);
+
+  const currentFoto = fotos[photoIndex];
 
   return (
     <motion.article
+      onMouseEnter={() => setHovering(true)}
+      onMouseLeave={() => setHovering(false)}
       whileHover={
         reduce
           ? undefined
@@ -63,20 +90,55 @@ export function VehiculoCard({
           : "rounded-[--radius-md] bg-surface ring-1 ring-border shadow-[var(--hi-top)] transition-shadow hover:ring-drako/20"
       )}
     >
-      {/* Image */}
-      <div className="overflow-hidden">
-        <BrandImage
-          src={v.fotos[0]}
-          alt={`${v.marca} ${v.modelo} ${v.anio} — foto real de Drako`}
-          sublabel={`${v.marca} ${v.modelo} ${v.anio}`}
-          aspect={destacada ? "16 / 10" : "4 / 3"}
-          badge={badge}
-          tone={tone}
-          priority={priority}
-          rounded="rounded-none"
-          sizes={destacada ? "(max-width: 768px) 100vw, 33vw" : "(max-width: 768px) 50vw, 25vw"}
-          className="transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.06] motion-reduce:transition-none"
-        />
+      {/* Image — wrapper relativo que fija el aspect ratio para que el
+          crossfade entre fotos (posicionadas absolute inset-0) no cause
+          salto de layout. */}
+      <div className="relative overflow-hidden" style={{ aspectRatio: aspect }}>
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={photoIndex}
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduce ? undefined : { opacity: 0 }}
+            transition={{ duration: reduce ? 0 : 0.55, ease: EASE }}
+            className="absolute inset-0"
+          >
+            <BrandImage
+              src={currentFoto}
+              alt={
+                fotos.length > 1
+                  ? `${v.marca} ${v.modelo} ${v.anio} — foto real de Drako (vista ${photoIndex + 1} de ${fotos.length})`
+                  : `${v.marca} ${v.modelo} ${v.anio} — foto real de Drako`
+              }
+              sublabel={`${v.marca} ${v.modelo} ${v.anio}`}
+              aspect={aspect}
+              badge={badge}
+              tone={tone}
+              priority={priority && photoIndex === 0}
+              rounded="rounded-none"
+              sizes={destacada ? "(max-width: 768px) 100vw, 33vw" : "(max-width: 768px) 50vw, 25vw"}
+              className="absolute inset-0 transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.06] motion-reduce:transition-none"
+            />
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Indicador sutil de fotos — solo si hay más de una */}
+        {fotos.length > 1 && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-2.5 z-20 flex items-center justify-center gap-1"
+          >
+            {fotos.map((_, i) => (
+              <span
+                key={i}
+                className={cn(
+                  "h-1 rounded-full shadow-[0_1px_3px_rgba(0,0,0,0.5)] transition-all duration-300",
+                  i === photoIndex ? "w-4 bg-white/90" : "w-1 bg-white/45"
+                )}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Content — padding intencionalmente distinto por variante (design.md §9):

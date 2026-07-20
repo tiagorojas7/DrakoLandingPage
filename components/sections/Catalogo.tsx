@@ -6,6 +6,8 @@ import { FunnelSimple } from "@phosphor-icons/react/dist/ssr";
 import { VehiculoCard } from "@/components/ui/VehiculoCard";
 import { CtaWhatsApp } from "@/components/ui/CtaWhatsApp";
 import { Pill, PillGroup, inputBase } from "@/components/ui/form";
+import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
+import { Isotipo } from "@/components/brand/Isotipo";
 import {
   aniosDisponibles,
   marcasDisponibles,
@@ -106,6 +108,11 @@ export function Catalogo() {
 
   const filtros = (
     <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-2 border-b border-border pb-3">
+        <FunnelSimple size={16} weight="bold" className="text-drako" />
+        <span className="eyebrow text-cloud">Filtrar por</span>
+      </div>
+
       <div>
         <label className="eyebrow mb-2 block text-muted" htmlFor="f-marca">
           Marca
@@ -230,35 +237,48 @@ export function Catalogo() {
   );
 
   return (
-    <section id="S6-catalogo" className="section-pad bg-carbon">
+    <section
+      id="S6-catalogo"
+      className="pt-[calc(var(--section-y)/2)] pb-[var(--section-y)] bg-carbon"
+    >
       <div className="container-drk">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
+        {/* Header: eyebrow + isotipo firma + título con shimmer */}
+        <div>
+          <p className="eyebrow text-drako">Catálogo completo</p>
+          <div className="mt-3 flex items-center gap-3">
+            <Isotipo className="h-9 w-auto shrink-0 sm:h-11" />
             <h2 className="font-display text-display-md uppercase leading-none text-cloud">
-              Todo el stock
+              <AnimatedShinyText>Todo el stock</AnimatedShinyText>
             </h2>
-            <p className="mt-2 text-muted">
-              <span className="tnum font-semibold text-cloud">{filtered.length}</span>{" "}
-              {filtered.length === 1 ? "auto disponible" : "autos disponibles"}
-            </p>
           </div>
+        </div>
+
+        {/* Toolbar: contador + toggle de filtros mobile */}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+          <p className="text-muted">
+            <span className="tnum font-semibold text-cloud">{filtered.length}</span>{" "}
+            {filtered.length === 1 ? "auto disponible" : "autos disponibles"}
+          </p>
           <button
             onClick={() => {
               markInteracted();
               setShowFilters((v) => !v);
             }}
             aria-expanded={showFilters}
-            className="inline-flex items-center gap-2 rounded-[--radius-pill] bg-elevated px-4 py-2.5 font-semibold text-cloud ring-1 ring-border lg:hidden"
+            className={cn(
+              "inline-flex items-center gap-2 rounded-[--radius-pill] bg-elevated px-4 py-2.5 font-semibold text-cloud ring-1 transition hover:bg-white/[0.04] lg:hidden",
+              showFilters ? "ring-drako/50" : "ring-border"
+            )}
           >
-            <FunnelSimple size={18} weight="bold" />
+            <FunnelSimple size={18} weight="bold" className={showFilters ? "text-drako" : undefined} />
             Filtros
           </button>
         </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[240px_1fr]">
+        <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
           {/* Aside desktop */}
           <aside className="hidden lg:block">
-            <div className="sticky top-24 rounded-[--radius-md] bg-surface p-4 ring-1 ring-border">
+            <div className="sticky top-24 rounded-[--radius-md] bg-surface p-5 shadow-lg shadow-black/25 ring-1 ring-border-strong">
               {filtros}
             </div>
           </aside>
@@ -273,7 +293,7 @@ export function Catalogo() {
                 transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
                 className="overflow-hidden lg:hidden"
               >
-                <div className="rounded-[--radius-md] bg-surface p-4 ring-1 ring-border">
+                <div className="rounded-[--radius-md] bg-surface p-5 shadow-lg shadow-black/25 ring-1 ring-border-strong">
                   {filtros}
                 </div>
               </motion.div>

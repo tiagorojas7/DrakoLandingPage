@@ -21,14 +21,12 @@ export function Hero() {
       id="S1-hero"
       className="relative flex min-h-[100dvh] items-end overflow-hidden"
     >
-      {/* Foto outcome a pantalla completa. object-contain (vía selector
-          arbitrario sobre el <img> interno, sin tocar BrandImage.tsx) para
-          que se vea la foto COMPLETA — auto + cartel de la fachada arriba —
-          en vez de recortada por object-cover. El fondo de marca (glow
-          rojo/azul sobre carbón, mismo lenguaje que el resto del sitio) se
-          agrega como background-image, una capa aparte del bg-elevated que
-          ya trae BrandImage por defecto: no hay conflicto de especificidad,
-          simplemente se ve donde la foto no llega a cubrir el contenedor. */}
+      {/* Foto outcome a pantalla completa — la foto ES el fondo, sin barras
+          de letterbox. object-cover llena el 100% del hero; el
+          object-position se corre hacia arriba (25%) para que el cartel
+          "DRAKO automotores" de la fachada quede dentro del encuadre en
+          vez de recortado por el crop vertical que hace cover en un
+          contenedor mucho más ancho que la foto (casi cuadrada). */}
       <BrandImage
         src="/hero.jpeg"
         priority
@@ -37,7 +35,7 @@ export function Hero() {
         sublabel="Cliente + su nuevo auto frente al local"
         aspect="auto"
         tone="red"
-        className="absolute inset-0 h-full w-full bg-[radial-gradient(60%_50%_at_15%_15%,rgba(223,28,36,0.22),transparent_60%),radial-gradient(60%_50%_at_85%_85%,rgba(2,56,162,0.20),transparent_62%)] [&_img]:object-contain"
+        className="absolute inset-0 h-full w-full [&_img]:object-cover [&_img]:object-[center_25%]"
         rounded="rounded-none"
         sizes="100vw"
       />
