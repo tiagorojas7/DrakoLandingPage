@@ -9,13 +9,15 @@ import { cn } from "@/lib/cn";
 /*  NUNCA verde (el verde es exclusivo del T1 WhatsApp).          */
 /* ============================================================= */
 
-type Variant = "t2" | "t2-red" | "t3" | "t3-outline";
+type Variant = "t2" | "t2-red" | "t2-blue" | "t3" | "t3-outline";
 type Size = "sm" | "md" | "lg";
 
 const VARIANT: Record<Variant, string> = {
   t2: "bg-gradient-to-b from-elevated-2 to-elevated text-cloud ring-1 ring-border-strong shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_8px_20px_-14px_rgba(0,0,0,0.7)] hover:-translate-y-0.5 hover:from-[#463b3c] hover:to-elevated",
   "t2-red":
     "bg-gradient-to-b from-drako-bright to-drako text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_12px_28px_-12px_rgba(223,28,36,0.55)] hover:-translate-y-0.5 hover:brightness-[1.05]",
+  "t2-blue":
+    "bg-gradient-to-b from-[#3d7bff] to-flag text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_12px_28px_-12px_rgba(2,56,162,0.55)] hover:-translate-y-0.5 hover:brightness-[1.05]",
   t3: "text-muted hover:text-cloud underline-offset-4 hover:underline decoration-drako/60",
   "t3-outline":
     "text-cloud ring-1 ring-border hover:ring-border-strong hover:bg-white/[0.04]",

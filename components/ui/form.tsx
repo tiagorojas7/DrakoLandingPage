@@ -63,7 +63,15 @@ export function Pill({
       data-active={active}
       aria-pressed={active}
       className={cn(
-        "flex-1 select-none rounded-[--radius-pill] px-4 py-3 text-center font-medium",
+        /* flex-none (no grow/shrink): el ancho se basa en el contenido, nunca
+           se comprime por debajo del texto (el reset global `* { min-width: 0 }`
+           de globals.css desactiva la protección automática de flexbox contra
+           overflow, así que shrink tiene que quedar explícitamente en 0). El
+           padding/tamaño reducidos + whitespace-nowrap evitan que una palabra
+           larga ("Automática") se corte o se salga de la cápsula; PillGroup
+           con flex-wrap manda la pill a la fila siguiente si no entra. */
+        "flex-none select-none whitespace-nowrap rounded-[--radius-pill] px-3.5 py-2.5",
+        "text-center text-[0.85rem] font-medium",
         "ring-1 transition duration-200 ease-[var(--ease-out)] active:scale-[0.98]",
         active
           ? "bg-drako/[0.14] text-cloud ring-drako shadow-[var(--hi-top)]"

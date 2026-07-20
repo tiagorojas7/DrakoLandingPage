@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { FunnelSimple } from "@phosphor-icons/react/dist/ssr";
 import { VehiculoCard } from "@/components/ui/VehiculoCard";
@@ -25,6 +25,12 @@ import type { Caja } from "@/lib/types";
 
 type Orden = "relevancia" | "precio-asc" | "precio-desc";
 
+/* Preview auto-rotante (2 filas ≈ 6 autos a xl:grid-cols-3) antes de que el
+   usuario interactúe con la sección — ver bloque `hasInteracted` abajo. */
+const PREVIEW_SIZE = 6;
+const PREVIEW_STEP = 3;
+const PREVIEW_INTERVAL = 3800;
+
 export function Catalogo() {
   const reduce = useReducedMotion();
   const [marca, setMarca] = useState("Todas");
@@ -33,6 +39,32 @@ export function Catalogo() {
   const [precioTope, setPrecioTope] = useState(precioMax);
   const [orden, setOrden] = useState<Orden>("relevancia");
   const [showFilters, setShowFilters] = useState(false);
+
+  /* Preview auto-rotante: mientras el usuario no interactúa con la sección,
+     mostramos sólo ~2 filas (6 autos) del stock que van rotando solas, para
+     no forzar scroll. Cualquier interacción real (filtro, card, panel
+     mobile) apaga la rotación y pasa a la grilla filtrada completa de una. */
+  const [hasInteracted, setHasInteracted] = useState(false);
+  const [previewStart, setPreviewStart] = useState(0);
+  const [previewHover, setPreviewHover] = useState(false);
+  const markInteracted = () => setHasInteracted(true);
+
+  useEffect(() => {
+    if (hasInteracted || reduce || previewHover) return;
+    if (vehiculos.length <= PREVIEW_SIZE) return;
+    const id = setInterval(() => {
+      setPreviewStart((i) => (i + PREVIEW_STEP) % vehiculos.length);
+    }, PREVIEW_INTERVAL);
+    return () => clearInterval(id);
+  }, [hasInteracted, reduce, previewHover]);
+
+  const preview = useMemo(() => {
+    if (vehiculos.length <= PREVIEW_SIZE) return vehiculos;
+    return Array.from(
+      { length: PREVIEW_SIZE },
+      (_, i) => vehiculos[(previewStart + i) % vehiculos.length]
+    );
+  }, [previewStart]);
 
   const filtered = useMemo(() => {
     const list = vehiculos.filter((v) => {
@@ -49,7 +81,13 @@ export function Catalogo() {
     return list;
   }, [marca, caja, anioMin, precioTope, orden]);
 
+  /* Sólo antes de interactuar mostramos el subconjunto rotante; el contador
+     de arriba siempre usa `filtered` (el total real), nunca `preview`. */
+  const showPreview = !hasInteracted && !reduce && vehiculos.length > PREVIEW_SIZE;
+  const gridItems = showPreview ? preview : filtered;
+
   const reset = () => {
+    markInteracted();
     setMarca("Todas");
     setCaja("todas");
     setAnioMin(0);
@@ -69,7 +107,10 @@ export function Catalogo() {
           id="f-marca"
           className={selectClass}
           value={marca}
-          onChange={(e) => setMarca(e.target.value)}
+          onChange={(e) => {
+            markInteracted();
+            setMarca(e.target.value);
+          }}
         >
           <option>Todas</option>
           {marcasDisponibles.map((m) => (
@@ -81,13 +122,31 @@ export function Catalogo() {
       <div>
         <span className="eyebrow mb-2 block text-muted">Caja</span>
         <PillGroup className="flex-wrap">
-          <Pill active={caja === "todas"} onClick={() => setCaja("todas")}>
+          <Pill
+            active={caja === "todas"}
+            onClick={() => {
+              markInteracted();
+              setCaja("todas");
+            }}
+          >
             Todas
           </Pill>
-          <Pill active={caja === "automatica"} onClick={() => setCaja("automatica")}>
+          <Pill
+            active={caja === "automatica"}
+            onClick={() => {
+              markInteracted();
+              setCaja("automatica");
+            }}
+          >
             Automática
           </Pill>
-          <Pill active={caja === "manual"} onClick={() => setCaja("manual")}>
+          <Pill
+            active={caja === "manual"}
+            onClick={() => {
+              markInteracted();
+              setCaja("manual");
+            }}
+          >
             Manual
           </Pill>
         </PillGroup>
@@ -101,7 +160,10 @@ export function Catalogo() {
           id="f-anio"
           className={selectClass}
           value={anioMin}
-          onChange={(e) => setAnioMin(Number(e.target.value))}
+          onChange={(e) => {
+            markInteracted();
+            setAnioMin(Number(e.target.value));
+          }}
         >
           <option value={0}>Cualquiera</option>
           {aniosDisponibles.map((a) => (
@@ -124,7 +186,10 @@ export function Catalogo() {
           max={precioMax}
           step={1_000_000}
           value={precioTope}
-          onChange={(e) => setPrecioTope(Number(e.target.value))}
+          onChange={(e) => {
+            markInteracted();
+            setPrecioTope(Number(e.target.value));
+          }}
           className="w-full accent-drako"
         />
       </div>
@@ -137,7 +202,10 @@ export function Catalogo() {
           id="f-orden"
           className={selectClass}
           value={orden}
-          onChange={(e) => setOrden(e.target.value as Orden)}
+          onChange={(e) => {
+            markInteracted();
+            setOrden(e.target.value as Orden);
+          }}
         >
           <option value="relevancia">Relevancia</option>
           <option value="precio-asc">Menor precio</option>
@@ -168,7 +236,10 @@ export function Catalogo() {
             </p>
           </div>
           <button
-            onClick={() => setShowFilters((v) => !v)}
+            onClick={() => {
+              markInteracted();
+              setShowFilters((v) => !v);
+            }}
             aria-expanded={showFilters}
             className="inline-flex items-center gap-2 rounded-[--radius-pill] bg-elevated px-4 py-2.5 font-semibold text-cloud ring-1 ring-border lg:hidden"
           >
@@ -203,17 +274,21 @@ export function Catalogo() {
           </AnimatePresence>
 
           {/* Grilla */}
-          <div>
+          <div
+            onMouseEnter={() => setPreviewHover(true)}
+            onMouseLeave={() => setPreviewHover(false)}
+          >
             {filtered.length > 0 ? (
               <motion.div
                 layout
                 className="grid grid-cols-1 gap-4 xs:grid-cols-2 xl:grid-cols-3"
               >
                 <AnimatePresence mode="popLayout">
-                  {filtered.map((v) => (
+                  {gridItems.map((v) => (
                     <motion.div
                       layout={!reduce}
                       key={v.id}
+                      onClick={markInteracted}
                       initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}

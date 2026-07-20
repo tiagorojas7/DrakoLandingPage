@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useState, type KeyboardEvent } from "react";
+import { motion, useReducedMotion, type Variants } from "motion/react";
 import { Bank, Check, Coins, HandCoins } from "@phosphor-icons/react/dist/ssr";
-import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
+import { Reveal, Stagger } from "@/components/motion/Reveal";
 import { CtaWhatsApp } from "@/components/ui/CtaWhatsApp";
 import { cn } from "@/lib/cn";
 
@@ -9,7 +11,15 @@ import { cn } from "@/lib/cn";
 /*  S11-financiacion — 3 cards planas de servicio                */
 /*  Sin sticky, sin numeral fantasma, sin glow dramático.        */
 /*  Cada modo cierra con un checklist real de requisitos.        */
+/*                                                                 */
+/*  Click en una card la "activa": en desktop se arma un efecto   */
+/*  de abanico/stack (se solapan progresivamente, la activa crece */
+/*  y gana z-index) para comparar los 3 modos sin perderlos de    */
+/*  vista. En mobile y con prefers-reduced-motion queda un simple */
+/*  highlight de borde, sin transform ni solapamiento.            */
 /* ============================================================= */
+
+const EASE = [0.23, 1, 0.32, 1] as const;
 
 const MODOS = [
   {
@@ -44,7 +54,7 @@ const MODOS = [
 type Accent = "blue" | "wpp" | "neutral";
 
 const S: Record<Accent, {
-  surface: string; badge: string; accent: string; chip: string; chipIcon: string;
+  surface: string; badge: string; accent: string; chip: string; chipIcon: string; ringActive: string;
 }> = {
   blue: {
     surface: "bg-[#0c1018]",
@@ -52,6 +62,7 @@ const S: Record<Accent, {
     accent:  "text-[#7fa4ff]",
     chip:    "border-flag/20 bg-flag/[0.06] text-[#a8c2ff]",
     chipIcon:"text-[#7fa4ff]",
+    ringActive: "ring-flag/60",
   },
   wpp: {
     surface: "bg-[#091210]",
@@ -59,6 +70,7 @@ const S: Record<Accent, {
     accent:  "text-wpp",
     chip:    "border-wpp/20 bg-wpp/[0.06] text-wpp",
     chipIcon:"text-wpp",
+    ringActive: "ring-wpp/60",
   },
   neutral: {
     surface: "bg-surface",
@@ -66,10 +78,52 @@ const S: Record<Accent, {
     accent:  "text-muted",
     chip:    "border-border-strong bg-white/[0.04] text-cloud",
     chipIcon:"text-muted-2",
+    ringActive: "ring-white/30",
   },
 };
 
 export function Financiacion() {
+  const reduce = useReducedMotion();
+  const [activeIndices, setActiveIndices] = useState<number[]>([]);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  // Abanico/stack solo con espacio horizontal y sin reduced-motion.
+  const fanEnabled = isDesktop && !reduce;
+  const anyActive = activeIndices.length > 0;
+
+  const toggleCard = (idx: number) => {
+    setActiveIndices((prev) =>
+      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+    );
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>, idx: number) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleCard(idx);
+    }
+  };
+
+  const cardVariants: Variants = reduce
+    ? { hidden: { opacity: 0 }, show: { opacity: 1 } }
+    : {
+        hidden: { opacity: 0, y: 22, filter: "blur(5px)" },
+        show: {
+          opacity: 1,
+          y: 0,
+          filter: "blur(0px)",
+          transition: { duration: 0.6, ease: EASE },
+        },
+      };
+
   return (
     <section
       id="S11-financiacion"
@@ -102,16 +156,56 @@ export function Financiacion() {
           </div>
         </Reveal>
 
-        {/* 3 cards planas en fila, apiladas en mobile */}
-        <Stagger className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {MODOS.map((m) => {
+        {/* 3 cards: fila plana en mobile, abanico/stack progresivo en desktop al ir clickeando */}
+        <Stagger className="mt-16 flex flex-col gap-6 md:flex-row md:items-stretch md:gap-6">
+          {MODOS.map((m, idx) => {
             const s = S[m.accent];
+            const isActive = activeIndices.includes(idx);
+            const rank = activeIndices.indexOf(idx);
+            // El solapamiento crece "de a poco" a medida que se activan más cards.
+            const overlap = 28 + Math.max(0, activeIndices.length - 1) * 10;
+
+            const layoutStyle =
+              fanEnabled && anyActive
+                ? {
+                    flexGrow: isActive ? 1.4 : 0.8,
+                    marginLeft: idx === 0 ? 0 : -overlap,
+                    zIndex: isActive ? 30 + rank : 10 + idx,
+                  }
+                : undefined;
+
             return (
-              <StaggerItem key={m.num} className="h-full">
-                <div
+              <motion.div
+                key={m.num}
+                variants={cardVariants}
+                layout={fanEnabled}
+                transition={fanEnabled ? { layout: { duration: 0.5, ease: EASE } } : undefined}
+                className="md:min-w-0 md:flex-1 md:basis-0"
+                style={layoutStyle}
+              >
+                <motion.div
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isActive}
+                  aria-label={`${m.titulo}${isActive ? " (seleccionado)" : ""}`}
+                  onClick={() => toggleCard(idx)}
+                  onKeyDown={(e) => handleKeyDown(e, idx)}
+                  animate={
+                    fanEnabled
+                      ? {
+                          scale: isActive ? 1.04 : anyActive ? 0.96 : 1,
+                          y: isActive ? -10 : 0,
+                          opacity: !anyActive || isActive ? 1 : 0.82,
+                        }
+                      : { scale: 1, y: 0, opacity: 1 }
+                  }
+                  transition={{ duration: 0.45, ease: EASE }}
                   className={cn(
-                    "flex h-full flex-col gap-6 rounded-[--radius-lg] p-8 ring-1 ring-border",
-                    s.surface
+                    "flex h-full cursor-pointer flex-col gap-6 rounded-[--radius-lg] p-8 transition-all duration-300",
+                    s.surface,
+                    isActive
+                      ? cn("ring-2 shadow-2xl shadow-black/40", s.ringActive)
+                      : "ring-1 ring-border"
                   )}
                 >
                   {/* Numeral badge + ícono monolínea */}
@@ -162,8 +256,8 @@ export function Financiacion() {
                       </li>
                     ))}
                   </ul>
-                </div>
-              </StaggerItem>
+                </motion.div>
+              </motion.div>
             );
           })}
         </Stagger>

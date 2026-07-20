@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   Bank,
@@ -67,6 +67,10 @@ const CARDS = [
   },
 ];
 
+/* Auto-avance: tiempo suficiente para leer título + firma + primera
+   línea del cuerpo antes de pasar a la siguiente fila. */
+const AUTO_ADVANCE_MS = 4300;
+
 type Accent = "red" | "blue" | "neutral";
 
 const ACCENT: Record<Accent, { firma: string; icon: string; tone: "carbon" | "red" | "blue" }> = {
@@ -77,11 +81,35 @@ const ACCENT: Record<Accent, { firma: string; icon: string; tone: "carbon" | "re
 
 export function Solucion() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [hovering, setHovering] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
   const reduce = useReducedMotion();
   const active = CARDS[activeIndex];
 
+  // Auto-avance: pausado si el usuario tiene el mouse encima o el foco de
+  // teclado dentro de la lista/panel, y siempre desactivado con
+  // prefers-reduced-motion. Al reiniciarse (por avance automático o por
+  // interacción manual en `activate`) el timer arranca de nuevo desde 0,
+  // por eso depende de `activeIndex`.
+  const paused = hovering || focusWithin;
+  useEffect(() => {
+    if (reduce || paused) return;
+    const id = setTimeout(() => {
+      setActiveIndex((prev) => (prev + 1) % CARDS.length);
+    }, AUTO_ADVANCE_MS);
+    return () => clearTimeout(id);
+  }, [activeIndex, paused, reduce]);
+
   return (
-    <section id="S4-solucion" className="relative overflow-hidden py-24 md:py-32">
+    <section id="S4-solucion" className="relative overflow-hidden py-20 md:py-24">
+
+      {/* Keyframe del indicador de progreso del auto-avance (fila activa) */}
+      <style>{`
+        @keyframes solucion-row-progress {
+          from { width: 0%; }
+          to { width: 100%; }
+        }
+      `}</style>
 
       {/* Fondo con acentos sutiles */}
       <div
@@ -113,7 +141,17 @@ export function Solucion() {
 
         {/* Lista numerada + panel de foto */}
         <Reveal delay={0.05} className="mt-14 md:mt-16">
-          <div className="grid gap-2 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:items-start md:gap-14 lg:gap-20">
+          <div
+            className="grid gap-2 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:items-start md:gap-14 lg:gap-20"
+            onMouseEnter={() => setHovering(true)}
+            onMouseLeave={() => setHovering(false)}
+            onFocus={() => setFocusWithin(true)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setFocusWithin(false);
+              }
+            }}
+          >
 
             {/* Lista */}
             <ul className="border-t border-border/70">
@@ -132,14 +170,31 @@ export function Solucion() {
                       aria-expanded={isActive}
                       className="group/row flex w-full items-start gap-5 py-6 text-left md:items-center md:gap-7 md:py-7"
                     >
-                      {/* Numeral real */}
-                      <span
-                        className={cn(
-                          "shrink-0 font-display text-[2.1rem] font-bold leading-none tabular-nums transition-colors duration-300 md:text-[2.6rem]",
-                          isActive ? "text-drako" : "text-muted-2"
+                      {/* Numeral real + indicador de progreso del auto-avance */}
+                      <span className="relative shrink-0 pb-2">
+                        <span
+                          className={cn(
+                            "font-display text-[2.1rem] font-bold leading-none tabular-nums transition-colors duration-300 md:text-[2.6rem]",
+                            isActive ? "text-drako" : "text-muted-2"
+                          )}
+                        >
+                          {card.num}
+                        </span>
+                        {isActive && !reduce && (
+                          <span
+                            aria-hidden
+                            className="absolute inset-x-0 bottom-0 h-[2px] overflow-hidden rounded-full bg-border/60"
+                          >
+                            <span
+                              key={activeIndex}
+                              className="block h-full origin-left bg-drako"
+                              style={{
+                                animation: `solucion-row-progress ${AUTO_ADVANCE_MS}ms linear forwards`,
+                                animationPlayState: paused ? "paused" : "running",
+                              }}
+                            />
+                          </span>
                         )}
-                      >
-                        {card.num}
                       </span>
 
                       {/* Título + firma */}
@@ -233,7 +288,7 @@ export function Solucion() {
             <div className="relative hidden md:block">
               <div
                 className="relative overflow-hidden rounded-[--radius-lg]"
-                style={{ aspectRatio: "4 / 5" }}
+                style={{ aspectRatio: "5 / 6", maxHeight: "58vh" }}
               >
                 <AnimatePresence initial={false}>
                   <motion.div
@@ -246,7 +301,7 @@ export function Solucion() {
                   >
                     <BrandImage
                       alt={`${active.titulo} — Drako Automotores`}
-                      aspect="4 / 5"
+                      aspect="5 / 6"
                       tone={ACCENT[active.accent].tone}
                       label={active.imageLabel}
                       sublabel={active.imageSublabel}
@@ -271,7 +326,7 @@ export function Solucion() {
         </Reveal>
 
         {/* CTA de cierre */}
-        <Reveal className="mt-16 flex justify-center" delay={0.1}>
+        <Reveal className="mt-10 md:mt-12 flex justify-center" delay={0.1}>
           <CtaWhatsApp origen="directo" label="Escribinos por WhatsApp" withArrow />
         </Reveal>
       </div>

@@ -4,6 +4,8 @@ import { ArrowDown, CheckCircle, SealCheck } from "@phosphor-icons/react/dist/ss
 import { BrandImage } from "@/components/media/BrandImage";
 import { HeroCtas } from "./hero/HeroCtas";
 import { VerticalCutRevealLines } from "@/components/ui/vertical-cut-reveal";
+import { AnimatedUnderlineText } from "@/components/ui/animated-underline-text";
+import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
 import { site } from "@/data/site";
 
 /* ============================================================= */
@@ -33,14 +35,17 @@ export function Hero() {
       />
 
       {/* Scrim único — sólido en la base, transparente arriba. Portada
-          editorial, no la instrumentación técnica del intento anterior. */}
+          editorial, no la instrumentación técnica del intento anterior.
+          Reforzado (más opaco cerca del texto + degradado más largo) para
+          garantizar contraste AA con el placeholder de marca Y con una
+          foto real futura de luz/detalle variable. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(to top, rgba(20,17,18,0.97) 0%, rgba(20,17,18,0.82) 26%, rgba(20,17,18,0.32) 56%, transparent 82%)," +
-            "linear-gradient(to right, rgba(20,17,18,0.55) 0%, transparent 48%)",
+            "linear-gradient(to top, rgba(20,17,18,0.99) 0%, rgba(20,17,18,0.94) 20%, rgba(20,17,18,0.7) 40%, rgba(20,17,18,0.34) 62%, transparent 88%)," +
+            "linear-gradient(to right, rgba(20,17,18,0.62) 0%, rgba(20,17,18,0.22) 40%, transparent 60%)",
         }}
       />
 
@@ -62,7 +67,9 @@ export function Hero() {
           {/* Eyebrow */}
           <div className="rise flex items-center gap-3" style={{ animationDelay: "0.05s" }}>
             <span className="h-[18px] w-0.5 bg-drako" aria-hidden />
-            <span className="eyebrow text-muted">Usados importados · Asunción</span>
+            <span className="eyebrow">
+              <AnimatedShinyText>Usados importados · Asunción</AnimatedShinyText>
+            </span>
           </div>
 
           {/* Headline — VerticalCutReveal (hydrates client-side; CSS fallback below) */}
@@ -71,7 +78,7 @@ export function Hero() {
               lines={["El auto que buscás,", "de dueño directo."]}
               elementType="h1"
               staggerDuration={0.13}
-              className="font-display text-display-xl font-black text-cloud"
+              className="font-display text-display-xl font-black uppercase text-cloud"
               lineClassName={(i) =>
                 i === 1 ? "text-drako" : undefined
               }
@@ -79,7 +86,7 @@ export function Hero() {
           </div>
 
           {/* Fallback for SSR / mobile */}
-          <h1 className="mt-5 font-display text-display-xl font-black text-cloud lg:hidden">
+          <h1 className="mt-5 font-display text-display-xl font-black uppercase text-cloud lg:hidden">
             <span className="mask-line">
               <span style={{ animationDelay: "0.15s" }}>El auto que buscás,</span>
             </span>
@@ -91,12 +98,14 @@ export function Hero() {
           </h1>
 
           <p
-            className="rise mt-7 max-w-md text-lead leading-relaxed text-muted"
+            className="rise mt-7 max-w-md font-body text-lead font-light leading-relaxed tracking-wide text-muted"
             style={{ animationDelay: "0.55s" }}
           >
             Somos dueños de todo lo que ves acá. Elegí, negociá directo
             y llevátelo hoy.{" "}
-            <span className="font-semibold text-cloud">«SOLO LO BUENO».</span>
+            <AnimatedUnderlineText className="font-semibold text-cloud">
+              «SOLO LO BUENO».
+            </AnimatedUnderlineText>
           </p>
 
           <div className="rise mt-10" style={{ animationDelay: "0.65s" }}>
