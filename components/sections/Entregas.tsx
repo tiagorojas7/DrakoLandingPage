@@ -12,7 +12,7 @@ import type { Testimonio } from "@/lib/types";
 /*  Marquee de entregas + testimonios glass + contador.           */
 /* ============================================================= */
 
-const ENTREGAS = Array.from({ length: 6 }, (_, i) => i);
+const ENTREGAS = Array.from({ length: 11 }, (_, i) => `/cliente${i + 1}.jpg`);
 const EASE = [0.23, 1, 0.32, 1] as const;
 
 /* Rotación de 3 tonos (no 2) + leve variación de encuadre por tile —          */
@@ -105,10 +105,11 @@ export function Entregas() {
         }}
       >
         <div className="marquee-track gap-4 pr-4">
-          {[...ENTREGAS, ...ENTREGAS].map((n, i) => (
+          {[...ENTREGAS, ...ENTREGAS].map((src, i) => (
             <div key={i} className="w-[240px] shrink-0 sm:w-[280px]">
               <BrandImage
-                alt={`Entrega ${(n % ENTREGAS.length) + 1}: cliente + vendedor de chomba roja frente al local de Drako`}
+                src={src}
+                alt={`Entrega ${(i % ENTREGAS.length) + 1}: cliente + vendedor de chomba roja frente al local de Drako`}
                 label="Foto de entrega"
                 sublabel="Cliente + vendedor frente al local"
                 aspect="4 / 5"

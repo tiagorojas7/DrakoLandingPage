@@ -24,10 +24,12 @@ export function Hero() {
     >
       {/* Foto outcome a pantalla completa */}
       <BrandImage
+        src="/hero.jpeg"
         priority
-        alt="Cliente feliz recibiendo su auto frente al local de Drako Automotores"
+        alt="Auto entregado por Drako Automotores frente al local sobre Av. Eusebio Ayala"
         label="Foto de entrega"
         sublabel="Cliente + su nuevo auto frente al local"
+        aspect="auto"
         tone="red"
         className="absolute inset-0 h-full w-full"
         rounded="rounded-none"

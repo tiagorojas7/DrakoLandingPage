@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import { motion, useReducedMotion } from "motion/react";
+import { Isotipo } from "@/components/brand/Isotipo";
 import { CtaWhatsApp } from "@/components/ui/CtaWhatsApp";
 import { Label, FieldError, inputBase } from "@/components/ui/form";
 import { analytics } from "@/lib/analytics";
@@ -58,17 +59,12 @@ export function CtaFinal() {
         }}
       />
 
-      {/* Oversized "D" brand watermark */}
+      {/* Isotipo real de marca como remate — cierre de página (bookend con el footer) */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
       >
-        <span
-          className="select-none font-display font-black uppercase text-white/[0.025]"
-          style={{ fontSize: "clamp(18rem, 50vw, 36rem)", lineHeight: 1 }}
-        >
-          D
-        </span>
+        <Isotipo className="w-[30rem] max-w-[70vw] opacity-[0.06]" />
       </div>
 
       {/* Flag rule top */}

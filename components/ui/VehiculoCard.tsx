@@ -66,6 +66,7 @@ export function VehiculoCard({
       {/* Image */}
       <div className="overflow-hidden">
         <BrandImage
+          src={v.fotos[0]}
           alt={`${v.marca} ${v.modelo} ${v.anio} — foto real de Drako`}
           sublabel={`${v.marca} ${v.modelo} ${v.anio}`}
           aspect={destacada ? "16 / 10" : "4 / 3"}

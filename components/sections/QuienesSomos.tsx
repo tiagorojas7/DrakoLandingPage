@@ -20,10 +20,11 @@ export function QuienesSomos() {
         {/* Foto real del equipo/local */}
         <Reveal>
           <BrandImage
+            src="/quienes-somos.jpeg"
             alt="Equipo de Drako Automotores de chomba roja frente a la fachada del local"
             label="Foto del equipo + local"
             sublabel="El equipo de chomba roja frente al salón sobre Av. Eusebio Ayala"
-            aspect="3 / 2"
+            aspect="4 / 5"
             tone="red"
             rounded="rounded-[--radius-lg]"
             sizes="(max-width: 1024px) 100vw, 50vw"

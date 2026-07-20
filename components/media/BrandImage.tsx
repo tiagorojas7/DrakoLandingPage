@@ -48,10 +48,20 @@ export function BrandImage({
   overlay?: boolean;
   children?: React.ReactNode;
 }) {
+  /* lib/cn.ts es un concatenador simple (sin merge tipo tailwind-merge) —
+     si el caller pasa "absolute" (ej. Hero.tsx full-bleed) y acá abajo
+     también agregamos "relative" fijo, quedan las dos clases juntas y
+     gana la que Tailwind generó después en su hoja de estilos (no la que
+     aparece último en el string), rompiendo el positioning silenciosamente.
+     Evitamos el conflicto: solo agregamos "relative" si el caller no trajo
+     su propio position utility. */
+  const hasPositionOverride = /\b(absolute|fixed|sticky)\b/.test(className ?? "");
+
   return (
     <div
       className={cn(
-        "relative overflow-hidden bg-elevated isolate",
+        "overflow-hidden bg-elevated isolate",
+        !hasPositionOverride && "relative",
         rounded,
         !src && "shimmer-sweep",
         className
