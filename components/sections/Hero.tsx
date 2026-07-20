@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { ArrowDown, CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import { BrandImage } from "@/components/media/BrandImage";
 import { HeroCtas } from "./hero/HeroCtas";
@@ -21,12 +22,23 @@ export function Hero() {
       id="S1-hero"
       className="relative flex min-h-[100dvh] items-end overflow-hidden"
     >
-      {/* Foto outcome a pantalla completa — la foto ES el fondo, sin barras
-          de letterbox. object-cover llena el 100% del hero; el
-          object-position se corre hacia arriba (25%) para que el cartel
-          "DRAKO automotores" de la fachada quede dentro del encuadre en
-          vez de recortado por el crop vertical que hace cover en un
-          contenedor mucho más ancho que la foto (casi cuadrada). */}
+      {/* Fondo desenfocado — la MISMA foto, agrandada y borrosa, cubre el
+          100% del hero sin cortes visibles ni barras de color plano. Evita
+          el "rectángulo" de un letterbox con fondo sólido: en vez de eso,
+          el borde entre foto nítida y fondo se disuelve en el propio
+          desenfoque, técnica estándar de players de música/video. */}
+      <Image
+        src="/hero.jpeg"
+        alt=""
+        aria-hidden
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-[center_25%] scale-110 blur-3xl brightness-[0.55] saturate-[1.15]"
+      />
+
+      {/* Foto nítida COMPLETA, sin cortar — object-contain centrado sobre
+          el fondo desenfocado de arriba. */}
       <BrandImage
         src="/hero.jpeg"
         priority
@@ -35,7 +47,7 @@ export function Hero() {
         sublabel="Cliente + su nuevo auto frente al local"
         aspect="auto"
         tone="red"
-        className="absolute inset-0 h-full w-full [&_img]:object-cover [&_img]:object-[center_25%]"
+        className="absolute inset-0 h-full w-full bg-transparent [&_img]:object-contain"
         rounded="rounded-none"
         sizes="100vw"
       />

@@ -56,11 +56,17 @@ export function BrandImage({
      Evitamos el conflicto: solo agregamos "relative" si el caller no trajo
      su propio position utility. */
   const hasPositionOverride = /\b(absolute|fixed|sticky)\b/.test(className ?? "");
+  /* Mismo problema que con position: si el caller quiere fondo transparente
+     (ej. Hero.tsx con object-contain sobre un fondo desenfocado propio),
+     agregar "bg-elevated" acá y "bg-transparent" en className deja las dos
+     clases juntas — no hay garantía de cuál gana. Evitamos el conflicto. */
+  const hasBgOverride = /\bbg-(transparent|none)\b/.test(className ?? "");
 
   return (
     <div
       className={cn(
-        "overflow-hidden bg-elevated isolate",
+        "overflow-hidden isolate",
+        !hasBgOverride && "bg-elevated",
         !hasPositionOverride && "relative",
         rounded,
         !src && "shimmer-sweep",

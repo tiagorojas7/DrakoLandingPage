@@ -37,12 +37,16 @@ function Wordmark() {
       aria-label="Drako Automotores — inicio"
       className="flex items-center gap-2.5 outline-none"
     >
-      <Isotipo className="h-9 w-auto" />
+      <Isotipo className="h-9 w-auto drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]" />
       <span className="flex flex-col leading-none">
-        <span className="font-display text-[1.55rem] font-black uppercase leading-[0.88] tracking-wide text-cloud">
+        {/* Sombra propia (no solo font-black, que ya es el peso máximo): sin
+            esto, el blanco puede perder definición sobre fondos claros de
+            fotos reales (ej. la fachada del hero) cuando el nav está en su
+            estado transparente, antes de scrollear. */}
+        <span className="font-display text-[1.55rem] font-black uppercase leading-[0.88] tracking-wide text-cloud drop-shadow-[0_2px_5px_rgba(0,0,0,0.9)]">
           Drako
         </span>
-        <span className="text-[0.56rem] font-bold uppercase tracking-[0.32em] text-drako">
+        <span className="text-[0.56rem] font-bold uppercase tracking-[0.32em] text-drako drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
           Automotores
         </span>
       </span>
