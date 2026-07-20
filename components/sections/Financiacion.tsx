@@ -199,6 +199,15 @@ export function Financiacion() {
                         }
                       : { scale: 1, y: 0, opacity: 1 }
                   }
+                  whileHover={
+                    reduce
+                      ? undefined
+                      : {
+                          y: isActive ? -10 : -6,
+                          scale: isActive ? 1.04 : 1.015,
+                          transition: { type: "spring", stiffness: 340, damping: 24 },
+                        }
+                  }
                   transition={{ duration: 0.45, ease: EASE }}
                   className={cn(
                     "flex h-full cursor-pointer flex-col gap-6 rounded-[--radius-lg] p-8 transition-all duration-300",
@@ -218,9 +227,27 @@ export function Financiacion() {
                     >
                       {m.num}
                     </span>
-                    <span className={s.accent} aria-hidden>
+                    <motion.span
+                      className={s.accent}
+                      aria-hidden
+                      animate={
+                        !anyActive && !reduce
+                          ? { opacity: [0.75, 1, 0.75] }
+                          : { opacity: 1 }
+                      }
+                      transition={
+                        !anyActive && !reduce
+                          ? {
+                              duration: 2.8,
+                              repeat: Infinity,
+                              ease: "easeInOut",
+                              delay: idx * 0.35,
+                            }
+                          : { duration: 0.3 }
+                      }
+                    >
                       {m.icon}
-                    </span>
+                    </motion.span>
                   </div>
 
                   {/* Título + firma + cuerpo */}
@@ -264,7 +291,7 @@ export function Financiacion() {
 
         {/* CTA */}
         <Reveal className="mt-16 flex justify-center" delay={0.1}>
-          <CtaWhatsApp origen="directo" label="Escribinos sobre financiación" withArrow />
+          <CtaWhatsApp origen="directo" label="Escribinos sobre financiación" tone="red" withArrow />
         </Reveal>
       </div>
     </section>

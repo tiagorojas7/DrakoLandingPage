@@ -4,7 +4,6 @@ import { Quotes, SealCheck } from "@phosphor-icons/react/dist/ssr";
 import { motion, useReducedMotion } from "motion/react";
 import { BrandImage } from "@/components/media/BrandImage";
 import { testimonios } from "@/data/testimonios";
-import { site } from "@/data/site";
 import type { Testimonio } from "@/lib/types";
 
 /* ============================================================= */
@@ -192,7 +191,9 @@ export function Entregas() {
           )}
         </motion.div>
 
-        {/* Contador de entregas */}
+        {/* Frase de cierre — evita repetir el contador numérico que ya         */}
+        {/* muestra Confianza.tsx (S2); acá el remate es de tono/marca,          */}
+        {/* no otra cifra. */}
         <motion.div
           className="mt-12 text-center"
           initial={{ opacity: 0 }}
@@ -200,11 +201,8 @@ export function Entregas() {
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.3 }}
         >
-          <p className="text-muted">
-            <span className="display-number text-[3rem] text-cloud">
-              +{site.stats.entregas}
-            </span>
-            <span className="ml-2 text-lead">autos entregados y contando.</span>
+          <p className="mx-auto max-w-2xl font-display text-display-sm font-black uppercase leading-tight text-cloud">
+            Líderes en el sector automotriz <span className="text-drako">de Asunción.</span>
           </p>
         </motion.div>
       </div>

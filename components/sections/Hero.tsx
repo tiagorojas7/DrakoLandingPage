@@ -1,12 +1,11 @@
 "use client";
 
-import { ArrowDown, CheckCircle, SealCheck } from "@phosphor-icons/react/dist/ssr";
+import { ArrowDown, CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import { BrandImage } from "@/components/media/BrandImage";
 import { HeroCtas } from "./hero/HeroCtas";
 import { VerticalCutRevealLines } from "@/components/ui/vertical-cut-reveal";
 import { AnimatedUnderlineText } from "@/components/ui/animated-underline-text";
 import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
-import { site } from "@/data/site";
 
 /* ============================================================= */
 /*  S1-hero — Retrato editorial full-bleed (propuesta de rediseño */
@@ -22,7 +21,14 @@ export function Hero() {
       id="S1-hero"
       className="relative flex min-h-[100dvh] items-end overflow-hidden"
     >
-      {/* Foto outcome a pantalla completa */}
+      {/* Foto outcome a pantalla completa. object-contain (vía selector
+          arbitrario sobre el <img> interno, sin tocar BrandImage.tsx) para
+          que se vea la foto COMPLETA — auto + cartel de la fachada arriba —
+          en vez de recortada por object-cover. El fondo de marca (glow
+          rojo/azul sobre carbón, mismo lenguaje que el resto del sitio) se
+          agrega como background-image, una capa aparte del bg-elevated que
+          ya trae BrandImage por defecto: no hay conflicto de especificidad,
+          simplemente se ve donde la foto no llega a cubrir el contenedor. */}
       <BrandImage
         src="/hero.jpeg"
         priority
@@ -31,7 +37,7 @@ export function Hero() {
         sublabel="Cliente + su nuevo auto frente al local"
         aspect="auto"
         tone="red"
-        className="absolute inset-0 h-full w-full"
+        className="absolute inset-0 h-full w-full bg-[radial-gradient(60%_50%_at_15%_15%,rgba(223,28,36,0.22),transparent_60%),radial-gradient(60%_50%_at_85%_85%,rgba(2,56,162,0.20),transparent_62%)] [&_img]:object-contain"
         rounded="rounded-none"
         sizes="100vw"
       />
@@ -50,19 +56,6 @@ export function Hero() {
             "linear-gradient(to right, rgba(20,17,18,0.62) 0%, rgba(20,17,18,0.22) 40%, transparent 60%)",
         }}
       />
-
-      {/* Badge flotante de prueba social — arriba a la derecha, lejos del título */}
-      <div className="absolute right-5 top-24 z-20 hidden items-center gap-3 rounded-[--radius-md] border border-border-strong bg-[rgba(23,19,20,0.85)] p-3.5 pr-5 shadow-[var(--shadow-amb)] backdrop-blur sm:flex lg:top-28">
-        <span className="grid h-11 w-11 place-items-center rounded-full bg-wpp/15 text-wpp">
-          <SealCheck size={24} weight="fill" />
-        </span>
-        <div>
-          <p className="tnum font-display text-2xl font-bold leading-none text-cloud">
-            +{site.stats.entregas}
-          </p>
-          <p className="text-[0.8rem] text-muted">autos entregados</p>
-        </div>
-      </div>
 
       <div className="container-drk relative z-10 w-full pb-16 pt-32 lg:pb-20">
         <div className="max-w-2xl">

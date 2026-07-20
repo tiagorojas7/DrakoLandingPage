@@ -42,11 +42,13 @@ function CinemaCard({
           io.disconnect();
         }
       },
-      { root: container, threshold: 0.25 }
+      { root: container, threshold: 0.15 }
     );
     io.observe(card);
     return () => io.disconnect();
   }, [containerRef]);
+
+  const delay = index * 0.06;
 
   return (
     <div
@@ -55,10 +57,12 @@ function CinemaCard({
       style={{
         filter: revealed
           ? "grayscale(0) brightness(1)"
-          : "grayscale(1) brightness(0.55)",
-        transform: revealed ? "scale(1)" : "scale(0.97)",
-        transition: `filter 1s cubic-bezier(0.23,1,0.32,1) ${index * 0.12}s,
-                     transform 1s cubic-bezier(0.23,1,0.32,1) ${index * 0.12}s`,
+          : "grayscale(1) brightness(0.6)",
+        opacity: revealed ? 1 : 0.72,
+        transform: revealed ? "scale(1)" : "scale(0.96)",
+        transition: `opacity 0.9s cubic-bezier(0.23,1,0.32,1) ${delay}s,
+                     filter 0.9s cubic-bezier(0.23,1,0.32,1) ${delay}s,
+                     transform 0.9s cubic-bezier(0.23,1,0.32,1) ${delay}s`,
       }}
     >
       <VehiculoCard vehiculo={vehiculo} variant="destacada" priority={priority} />
@@ -98,6 +102,10 @@ export function Showcase() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [canLeft,  setCanLeft]  = useState(false);
   const [canRight, setCanRight] = useState(true);
+
+  /* Solo mostramos autos con fotos reales: nada de cuadrantes vacíos
+     en la vidriera cinemática. */
+  const destacadosConFoto = destacados.filter((v) => v.fotos.length > 0);
 
   /* Drag-to-scroll */
   const dragState = useRef({ active: false, startX: 0, scrollLeft: 0, moved: 0 });
@@ -188,7 +196,7 @@ export function Showcase() {
       </div>
 
       {/* Slider horizontal full-width */}
-      <div className="relative mt-10">
+      <div className="relative mt-7">
         {/* Fade izquierdo */}
         <div
           aria-hidden
@@ -207,14 +215,14 @@ export function Showcase() {
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onClickCapture={onClickCapture}
-          className="flex gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex gap-4 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           style={{
             cursor: "grab",
             paddingLeft:  "max(1.25rem, calc(50vw - 700px))",
             paddingRight: "max(1.25rem, calc(50vw - 700px))",
           }}
         >
-          {destacados.map((v, i) => (
+          {destacadosConFoto.map((v, i) => (
             <CinemaCard
               key={v.id}
               vehiculo={v}
@@ -227,7 +235,7 @@ export function Showcase() {
       </div>
 
       {/* Controles */}
-      <div className="container-drk relative mt-8 flex items-center justify-between">
+      <div className="container-drk relative mt-6 flex items-center justify-between">
         <div className="flex gap-2.5">
           <NavBtn dir="left"  disabled={!canLeft}  onClick={() => scrollBy(-1)} />
           <NavBtn dir="right" disabled={!canRight} onClick={() => scrollBy(1)}  />

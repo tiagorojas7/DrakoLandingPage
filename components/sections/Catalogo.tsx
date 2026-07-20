@@ -25,6 +25,13 @@ import type { Caja } from "@/lib/types";
 
 type Orden = "relevancia" | "precio-asc" | "precio-desc";
 
+/* Sólo mostramos autos con foto real cargada — el resto son placeholders
+   sin imágenes todavía (`fotos: []`) y no se listan en el catálogo (ni en
+   el preview rotante ni en la grilla filtrada). Es un filtro de PRESENTACIÓN:
+   no toca la lógica de filtrado por marca/caja/año/precio, que sigue
+   operando sobre este subconjunto como si fuera el stock completo. */
+const vehiculosConFoto = vehiculos.filter((v) => v.fotos.length > 0);
+
 /* Preview auto-rotante (2 filas ≈ 6 autos a xl:grid-cols-3) antes de que el
    usuario interactúe con la sección — ver bloque `hasInteracted` abajo. */
 const PREVIEW_SIZE = 6;
@@ -51,23 +58,23 @@ export function Catalogo() {
 
   useEffect(() => {
     if (hasInteracted || reduce || previewHover) return;
-    if (vehiculos.length <= PREVIEW_SIZE) return;
+    if (vehiculosConFoto.length <= PREVIEW_SIZE) return;
     const id = setInterval(() => {
-      setPreviewStart((i) => (i + PREVIEW_STEP) % vehiculos.length);
+      setPreviewStart((i) => (i + PREVIEW_STEP) % vehiculosConFoto.length);
     }, PREVIEW_INTERVAL);
     return () => clearInterval(id);
   }, [hasInteracted, reduce, previewHover]);
 
   const preview = useMemo(() => {
-    if (vehiculos.length <= PREVIEW_SIZE) return vehiculos;
+    if (vehiculosConFoto.length <= PREVIEW_SIZE) return vehiculosConFoto;
     return Array.from(
       { length: PREVIEW_SIZE },
-      (_, i) => vehiculos[(previewStart + i) % vehiculos.length]
+      (_, i) => vehiculosConFoto[(previewStart + i) % vehiculosConFoto.length]
     );
   }, [previewStart]);
 
   const filtered = useMemo(() => {
-    const list = vehiculos.filter((v) => {
+    const list = vehiculosConFoto.filter((v) => {
       if (marca !== "Todas" && v.marca !== marca) return false;
       if (caja !== "todas" && v.caja !== caja) return false;
       if (anioMin && v.anio < anioMin) return false;
@@ -83,7 +90,7 @@ export function Catalogo() {
 
   /* Sólo antes de interactuar mostramos el subconjunto rotante; el contador
      de arriba siempre usa `filtered` (el total real), nunca `preview`. */
-  const showPreview = !hasInteracted && !reduce && vehiculos.length > PREVIEW_SIZE;
+  const showPreview = !hasInteracted && !reduce && vehiculosConFoto.length > PREVIEW_SIZE;
   const gridItems = showPreview ? preview : filtered;
 
   const reset = () => {
@@ -98,7 +105,7 @@ export function Catalogo() {
   const selectClass = cn(inputBase, "cursor-pointer py-2.5");
 
   const filtros = (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <div>
         <label className="eyebrow mb-2 block text-muted" htmlFor="f-marca">
           Marca
@@ -248,10 +255,10 @@ export function Catalogo() {
           </button>
         </div>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[260px_1fr]">
+        <div className="mt-6 grid gap-6 lg:grid-cols-[240px_1fr]">
           {/* Aside desktop */}
           <aside className="hidden lg:block">
-            <div className="sticky top-24 rounded-[--radius-md] bg-surface p-5 ring-1 ring-border">
+            <div className="sticky top-24 rounded-[--radius-md] bg-surface p-4 ring-1 ring-border">
               {filtros}
             </div>
           </aside>
@@ -266,7 +273,7 @@ export function Catalogo() {
                 transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
                 className="overflow-hidden lg:hidden"
               >
-                <div className="rounded-[--radius-md] bg-surface p-5 ring-1 ring-border">
+                <div className="rounded-[--radius-md] bg-surface p-4 ring-1 ring-border">
                   {filtros}
                 </div>
               </motion.div>

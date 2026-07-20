@@ -59,12 +59,15 @@ export function CtaFinal() {
         }}
       />
 
-      {/* Isotipo real de marca como remate — cierre de página (bookend con el footer) */}
+      {/* Isotipo real de marca como remate — cierre de página (bookend con el footer). */}
+      {/* Agrandado y corrido hacia arriba (cerca del heading/CTA, sin fondo sólido)   */}
+      {/* para que asome alrededor del form fallback (max-w-md) en vez de quedar       */}
+      {/* tapado exactamente detrás de él.                                             */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+        className="pointer-events-none absolute inset-0 flex items-start justify-center overflow-hidden pt-6 sm:pt-2"
       >
-        <Isotipo className="w-[30rem] max-w-[70vw] opacity-[0.06]" />
+        <Isotipo className="w-[54rem] max-w-[92vw] opacity-[0.09]" />
       </div>
 
       {/* Flag rule top */}

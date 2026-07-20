@@ -12,6 +12,7 @@ import {
 import { CtaWhatsApp } from "@/components/ui/CtaWhatsApp";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/motion/Reveal";
+import { Isotipo } from "@/components/brand/Isotipo";
 import { cn } from "@/lib/cn";
 
 if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
@@ -153,7 +154,15 @@ export function ComoComprar() {
         }}
       />
 
-      <div className="container-drk relative">
+      {/* Watermark de marca — logo real grande y muy sutil de fondo */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+      >
+        <Isotipo className="w-full max-w-[50rem] opacity-[0.06]" />
+      </div>
+
+      <div className="container-drk relative z-10">
         <Reveal>
           <p className="eyebrow text-drako">Cómo comprar</p>
           <h2 className="mt-3 font-display text-display-md font-extrabold uppercase leading-none text-cloud">
@@ -260,6 +269,7 @@ export function ComoComprar() {
                         origen="directo"
                         label="Escribinos y coordinamos"
                         variant="compact"
+                        tone="red"
                         withArrow
                         className="mt-5"
                       />

@@ -2,6 +2,7 @@ import { MapPin } from "@phosphor-icons/react/dist/ssr";
 import { BrandImage } from "@/components/media/BrandImage";
 import { AnchorLink } from "@/components/ui/AnchorLink";
 import { Reveal } from "@/components/motion/Reveal";
+import { Isotipo } from "@/components/brand/Isotipo";
 import { site } from "@/data/site";
 
 /* ============================================================= */
@@ -14,9 +15,17 @@ export function QuienesSomos() {
   return (
     <section
       id="S4b-quienes-somos"
-      className="section-pad border-y border-border bg-surface"
+      className="section-pad relative overflow-hidden border-y border-border bg-surface"
     >
-      <div className="container-drk grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+      {/* Watermark de marca — logo real grande y muy sutil de fondo */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+      >
+        <Isotipo className="w-full max-w-[50rem] opacity-[0.06]" />
+      </div>
+
+      <div className="container-drk relative z-10 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
         {/* Foto real del equipo/local */}
         <Reveal>
           <BrandImage
