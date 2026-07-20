@@ -327,7 +327,7 @@ export function Solucion() {
 
         {/* CTA de cierre */}
         <Reveal className="mt-10 md:mt-12 flex justify-center" delay={0.1}>
-          <CtaWhatsApp origen="directo" label="Escribinos por WhatsApp" withArrow />
+          <CtaWhatsApp origen="directo" tone="red" label="Escribinos por WhatsApp" withArrow />
         </Reveal>
       </div>
     </section>

@@ -46,7 +46,7 @@ export function FaqSection() {
             resolvemos al toque.
           </p>
           <div className="mt-6">
-            <CtaWhatsApp origen="directo" label="Escribinos" withArrow />
+            <CtaWhatsApp origen="directo" tone="red" label="Escribinos" withArrow />
           </div>
         </motion.div>
 

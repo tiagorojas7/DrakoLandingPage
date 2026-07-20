@@ -3,7 +3,7 @@
 import { ArrowUpRight, WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
 import { analytics } from "@/lib/analytics";
 import { buildWhatsappUrl } from "@/lib/whatsapp";
-import { t1Base, t1Size } from "@/components/ui/ctaClasses";
+import { t1Base, t1BaseRed, t1Size } from "@/components/ui/ctaClasses";
 import { cn } from "@/lib/cn";
 import type { LeadCalificado, WhatsAppOrigen } from "@/lib/types";
 
@@ -12,9 +12,12 @@ import type { LeadCalificado, WhatsAppOrigen } from "@/lib/types";
 /*  Pill verde con gradiente + highlight + ícono WhatsApp real    */
 /*  (no emoji) en círculo. Genera el deep-link calificado y       */
 /*  dispara EV-whatsapp-open con origen + señales.                */
+/*  `tone="red"`: misma acción/analytics, piel roja de marca —    */
+/*  para no repetir el mismo verde en cada sección de la página.  */
 /* ============================================================= */
 
 type Variant = "full" | "compact" | "block" | "float";
+type Tone = "green" | "red";
 
 const ICON = { full: 18, compact: 16, block: 20, float: 28 } as const;
 const CHIP = { full: "h-8 w-8", compact: "h-7 w-7", block: "h-9 w-9", float: "" } as const;
@@ -24,6 +27,7 @@ export function CtaWhatsApp({
   perfil,
   label,
   variant = "full",
+  tone = "green",
   withArrow = false,
   className,
   onActivate,
@@ -32,6 +36,7 @@ export function CtaWhatsApp({
   perfil?: Partial<LeadCalificado>;
   label?: string;
   variant?: Variant;
+  tone?: Tone;
   withArrow?: boolean;
   className?: string;
   onActivate?: () => void;
@@ -68,11 +73,12 @@ export function CtaWhatsApp({
       target="_blank"
       rel="noopener noreferrer"
       onClick={handleClick}
-      className={cn(t1Base, t1Size[variant], className)}
+      className={cn(tone === "red" ? t1BaseRed : t1Base, t1Size[variant], className)}
     >
       <span
         className={cn(
-          "grid shrink-0 place-items-center rounded-full bg-wpp-ink/12 text-wpp-ink",
+          "grid shrink-0 place-items-center rounded-full",
+          tone === "red" ? "bg-white/15 text-white" : "bg-wpp-ink/12 text-wpp-ink",
           CHIP[variant]
         )}
       >

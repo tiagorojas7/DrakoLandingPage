@@ -116,7 +116,7 @@ export function Footer() {
               </li>
             </ul>
             <div className="mt-6">
-              <CtaWhatsApp origen="directo" variant="compact" label="Escribinos" />
+              <CtaWhatsApp origen="directo" variant="compact" tone="red" label="Escribinos" />
             </div>
           </div>
 
