@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { ArrowDown, CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import { BrandImage } from "@/components/media/BrandImage";
 import { HeroCtas } from "./hero/HeroCtas";
@@ -20,25 +19,16 @@ export function Hero() {
   return (
     <section
       id="S1-hero"
-      className="relative flex min-h-[100dvh] items-end overflow-hidden"
+      className="relative flex min-h-[100dvh] items-end overflow-hidden lg:min-h-[88vh]"
     >
-      {/* Fondo desenfocado — la MISMA foto, agrandada y borrosa, cubre el
-          100% del hero sin cortes visibles ni barras de color plano. Evita
-          el "rectángulo" de un letterbox con fondo sólido: en vez de eso,
-          el borde entre foto nítida y fondo se disuelve en el propio
-          desenfoque, técnica estándar de players de música/video. */}
-      <Image
-        src="/hero.jpeg"
-        alt=""
-        aria-hidden
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-[center_25%] scale-110 blur-3xl brightness-[0.55] saturate-[1.15]"
-      />
-
-      {/* Foto nítida COMPLETA, sin cortar — object-contain centrado sobre
-          el fondo desenfocado de arriba. */}
+      {/* Foto outcome a pantalla completa — la foto ES el fondo, 100% del
+          hero, sin barras ni recortes de contenedor. La foto es casi
+          cuadrada (1290×1280) y el hero es mucho más ancho que alto en
+          desktop, así que el recorte vertical de object-cover es inevitable
+          en algún punto — se prioriza que el AUTO ENTERO (techo a ruedas)
+          quede dentro del encuadre por sobre el cartel de la fachada.
+          Bajamos un poco la altura del hero en desktop (88vh) para que el
+          contenedor necesite recortar menos verticalmente en total. */}
       <BrandImage
         src="/hero.jpeg"
         priority
@@ -47,7 +37,7 @@ export function Hero() {
         sublabel="Cliente + su nuevo auto frente al local"
         aspect="auto"
         tone="red"
-        className="absolute inset-0 h-full w-full bg-transparent [&_img]:object-contain"
+        className="absolute inset-0 h-full w-full [&_img]:object-cover [&_img]:object-[center_58%]"
         rounded="rounded-none"
         sizes="100vw"
       />
