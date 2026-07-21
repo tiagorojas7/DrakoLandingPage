@@ -10,7 +10,7 @@ import {
   ShieldCheck,
 } from "@phosphor-icons/react/dist/ssr";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { BrandImage } from "@/components/media/BrandImage";
+import { Isotipo } from "@/components/brand/Isotipo";
 import { Reveal } from "@/components/motion/Reveal";
 import { CtaWhatsApp } from "@/components/ui/CtaWhatsApp";
 import { cn } from "@/lib/cn";
@@ -28,6 +28,7 @@ const CARDS = [
   {
     num: "01",
     icon: <ShieldCheck size={19} weight="regular" />,
+    panelIcon: <ShieldCheck size={92} weight="duotone" />,
     titulo: "Dueños del stock",
     firma: "NO TRABAJAMOS CONSIGNACIÓN",
     body: "Cada auto que ves es nuestro. Negociás directo con el dueño y respondemos por cada unidad. Sin dueños fantasma, sin sorpresas de último momento.",
@@ -38,6 +39,7 @@ const CARDS = [
   {
     num: "02",
     icon: <SealCheck size={19} weight="regular" />,
+    panelIcon: <SealCheck size={92} weight="duotone" />,
     titulo: "Curaduría real",
     firma: "SOLO LO BUENO",
     body: "No entra cualquier auto al salón. Elegimos uno por uno los importados que valen la pena y te mostramos los datos reales, no los que convienen.",
@@ -48,6 +50,7 @@ const CARDS = [
   {
     num: "03",
     icon: <ChatCircleDots size={19} weight="regular" />,
+    panelIcon: <ChatCircleDots size={92} weight="duotone" />,
     titulo: "Negociás directo",
     firma: "CONVERSABLE",
     body: "Sin comisiones de por medio. Hablás con quien decide, sobre todo al contado. Más rápido, más limpio.",
@@ -58,6 +61,7 @@ const CARDS = [
   {
     num: "04",
     icon: <Bank size={19} weight="regular" />,
+    panelIcon: <Bank size={92} weight="duotone" />,
     titulo: "Financiación propia",
     firma: "Recibimos tu vehículo como parte de pago",
     body: "Financiamos nosotros. Y tomamos tu usado como parte de pago. Llegás con tu auto viejo, te vas con el nuevo. Vos elegís cómo.",
@@ -78,6 +82,136 @@ const ACCENT: Record<Accent, { firma: string; icon: string; tone: "carbon" | "re
   blue:    { firma: "text-[#6f9bff]",   icon: "text-[#6f9bff]",    tone: "blue" },
   neutral: { firma: "text-muted",       icon: "text-muted-2",      tone: "carbon" },
 };
+
+/* ============================================================= */
+/*  Panel gráfico de MARCA por pilar (reemplaza los placeholders  */
+/*  de BrandImage). No es una foto ni una ilustración dibujada:   */
+/*  es un panel editorial compuesto = base carbón (neutral scale  */
+/*  única, palette discipline) + wash radial del color de acento  */
+/*  del pilar + logo real (Isotipo) como marca de agua grande y   */
+/*  sutil + ícono duotone grande del concepto + la firma del      */
+/*  pilar tratada tipográficamente + firma de marca al pie.       */
+/*  Base neutra compartida entre acentos: solo cambia el wash y    */
+/*  el halo, para no romper la disciplina de paleta.              */
+/* ============================================================= */
+
+const PANEL_BASE = "linear-gradient(150deg, #2b2526, #201b1c 60%, #191415)";
+
+const PANEL: Record<
+  Accent,
+  { wash: string; halo: string; iconColor: string; firma: string; eyebrow: string }
+> = {
+  red: {
+    wash: "radial-gradient(115% 100% at 68% 20%, rgba(223,28,36,0.22), transparent 55%)",
+    halo: "radial-gradient(circle, rgba(255,48,56,0.30), transparent 68%)",
+    iconColor: "text-drako-bright",
+    firma: "text-drako-bright",
+    eyebrow: "text-drako",
+  },
+  blue: {
+    wash: "radial-gradient(115% 100% at 30% 80%, rgba(2,56,162,0.34), transparent 55%)",
+    halo: "radial-gradient(circle, rgba(61,123,255,0.30), transparent 68%)",
+    iconColor: "text-[#7ea2ff]",
+    firma: "text-[#8fb0ff]",
+    eyebrow: "text-[#7ea2ff]",
+  },
+  neutral: {
+    wash: "radial-gradient(110% 95% at 50% 16%, rgba(244,242,242,0.08), transparent 62%)",
+    halo: "radial-gradient(circle, rgba(244,242,242,0.14), transparent 68%)",
+    iconColor: "text-cloud",
+    firma: "text-muted",
+    eyebrow: "text-muted-2",
+  },
+};
+
+function BrandPanel({
+  accent,
+  titulo,
+  firma,
+  icon,
+  aspect,
+  rounded,
+  className,
+  reduce,
+}: {
+  accent: Accent;
+  titulo: string;
+  firma: string;
+  icon: React.ReactNode;
+  aspect: string;
+  rounded: string;
+  className?: string;
+  reduce?: boolean | null;
+}) {
+  const p = PANEL[accent];
+  return (
+    <div
+      className={cn("relative isolate overflow-hidden bg-elevated", rounded, className)}
+      style={{ aspectRatio: aspect }}
+    >
+      {/* Base carbón + wash de acento */}
+      <div
+        aria-hidden
+        className="absolute inset-0"
+        style={{ backgroundImage: `${p.wash}, ${PANEL_BASE}` }}
+      />
+      {/* Textura de micro-escamas (mismo lenguaje que BrandImage), muy tenue */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.04]"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 50% 0, #EFEFEF 0.6px, transparent 0.7px), radial-gradient(circle at 0 50%, #EFEFEF 0.6px, transparent 0.7px)",
+          backgroundSize: "22px 22px",
+          backgroundPosition: "0 0, 11px 11px",
+        }}
+      />
+      {/* Logo real como marca de agua grande y sutil */}
+      <Isotipo
+        aria-hidden
+        className="pointer-events-none absolute -bottom-8 -right-8 w-[52%] max-w-[240px] opacity-[0.08]"
+      />
+
+      {/* Composición central */}
+      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 px-6 text-center md:gap-5">
+        <motion.span
+          className={cn("relative grid place-items-center", p.iconColor)}
+          animate={reduce ? undefined : { y: [0, -6, 0] }}
+          transition={
+            reduce ? undefined : { duration: 6, ease: "easeInOut", repeat: Infinity }
+          }
+        >
+          <span
+            aria-hidden
+            className="absolute -z-10 h-32 w-32 rounded-full blur-2xl md:h-40 md:w-40"
+            style={{ background: p.halo }}
+          />
+          {icon}
+        </motion.span>
+
+        <div className="max-w-[18rem]">
+          <p className={cn("eyebrow !tracking-[0.16em]", p.eyebrow)}>{titulo}</p>
+          <p
+            className={cn(
+              "mt-2 font-display text-[0.85rem] font-bold uppercase leading-snug tracking-[0.14em] md:text-[1rem]",
+              p.firma
+            )}
+          >
+            «{firma}»
+          </p>
+        </div>
+
+        {/* Firma de marca al pie */}
+        <span className="mt-1 inline-flex items-center gap-2 opacity-80">
+          <Isotipo aria-hidden className="w-5 shrink-0" />
+          <span className="text-[0.58rem] font-bold uppercase tracking-[0.28em] text-muted-2">
+            Drako Automotores
+          </span>
+        </span>
+      </div>
+    </div>
+  );
+}
 
 export function Solucion() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -264,14 +398,14 @@ export function Solucion() {
                     >
                       <div className="min-h-0" aria-hidden={!isActive}>
                         <div className="pb-7">
-                          <BrandImage
-                            alt={`${card.titulo} — Drako Automotores`}
+                          <BrandPanel
+                            accent={card.accent}
+                            titulo={card.titulo}
+                            firma={card.firma}
+                            icon={card.panelIcon}
                             aspect="16 / 10"
-                            tone={a.tone}
-                            label={card.imageLabel}
-                            sublabel={card.imageSublabel}
                             rounded="rounded-[--radius-md]"
-                            overlay
+                            reduce={reduce}
                           />
                           <p className="mt-4 text-lead leading-relaxed text-muted">
                             {card.body}
@@ -299,15 +433,15 @@ export function Solucion() {
                     exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}
                     transition={{ duration: reduce ? 0.15 : 0.6, ease: [0.23, 1, 0.32, 1] }}
                   >
-                    <BrandImage
-                      alt={`${active.titulo} — Drako Automotores`}
+                    <BrandPanel
+                      accent={active.accent}
+                      titulo={active.titulo}
+                      firma={active.firma}
+                      icon={active.panelIcon}
                       aspect="5 / 6"
-                      tone={ACCENT[active.accent].tone}
-                      label={active.imageLabel}
-                      sublabel={active.imageSublabel}
                       rounded="rounded-none"
-                      overlay
                       className="h-full"
+                      reduce={reduce}
                     />
                   </motion.div>
                 </AnimatePresence>

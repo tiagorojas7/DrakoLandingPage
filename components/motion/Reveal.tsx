@@ -5,7 +5,9 @@ import { cn } from "@/lib/cn";
 
 /* ============================================================= */
 /*  Reveal — fade-up + blur al entrar en viewport (design.md §5). */
-/*  Una vez (once). Respeta prefers-reduced-motion.               */
+/*  Se RE-DISPARA cada vez que la sección entra al viewport (al   */
+/*  scrollear arriba y abajo), no una sola vez — pedido explícito */
+/*  del cliente. Respeta prefers-reduced-motion.                  */
 /* ============================================================= */
 
 const EASE = [0.23, 1, 0.32, 1] as const;
@@ -29,7 +31,7 @@ export function Reveal({
       className={className}
       initial={reduce ? false : { opacity: 0, y, filter: "blur(6px)" }}
       whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      viewport={{ once: true, amount }}
+      viewport={{ once: false, amount, margin: "0px 0px -80px 0px" }}
       transition={{ duration: 0.7, delay, ease: EASE }}
     >
       {children}
@@ -59,7 +61,7 @@ export function Stagger({
       variants={container}
       initial="hidden"
       whileInView="show"
-      viewport={{ once: true, amount }}
+      viewport={{ once: false, amount, margin: "0px 0px -80px 0px" }}
     >
       {children}
     </motion.div>

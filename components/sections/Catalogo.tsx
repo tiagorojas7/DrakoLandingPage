@@ -239,11 +239,33 @@ export function Catalogo() {
   return (
     <section
       id="S6-catalogo"
-      className="pt-[calc(var(--section-y)/2)] pb-[var(--section-y)] bg-carbon"
+      className="relative pt-[calc(var(--section-y)/2)] pb-[var(--section-y)] bg-carbon"
     >
-      <div className="container-drk">
+      {/* Capa decorativa de marca — hermana del contenido (no ancestro del
+          aside sticky, así no rompe el `position: sticky`). Glow detrás de la
+          grilla + isotipo como marca de agua grande y muy sutil. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div
+          className="absolute left-1/2 top-40 h-[38rem] w-[38rem] -translate-x-1/2 rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(223,28,36,0.10), transparent 70%)",
+          }}
+        />
+        <Isotipo className="absolute -bottom-20 -left-16 w-[34rem] max-w-[70vw] opacity-[0.04]" />
+      </div>
+
+      <div className="container-drk relative">
         {/* Header: eyebrow + isotipo firma + título con shimmer */}
-        <div>
+        <motion.div
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 20, filter: "blur(6px)" }}
+          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          viewport={{ once: false, amount: 0.4, margin: "0px 0px -80px 0px" }}
+          transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
+        >
           <p className="eyebrow text-drako">Catálogo completo</p>
           <div className="mt-3 flex items-center gap-3">
             <Isotipo className="h-9 w-auto shrink-0 sm:h-11" />
@@ -251,10 +273,16 @@ export function Catalogo() {
               <AnimatedShinyText>Todo el stock</AnimatedShinyText>
             </h2>
           </div>
-        </div>
+        </motion.div>
 
         {/* Toolbar: contador + toggle de filtros mobile */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+        <motion.div
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16, filter: "blur(6px)" }}
+          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          viewport={{ once: false, amount: 0.6, margin: "0px 0px -80px 0px" }}
+          transition={{ duration: 0.6, delay: 0.08, ease: [0.23, 1, 0.32, 1] }}
+          className="mt-6 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4"
+        >
           <p className="text-muted">
             <span className="tnum font-semibold text-cloud">{filtered.length}</span>{" "}
             {filtered.length === 1 ? "auto disponible" : "autos disponibles"}
@@ -273,14 +301,20 @@ export function Catalogo() {
             <FunnelSimple size={18} weight="bold" className={showFilters ? "text-drako" : undefined} />
             Filtros
           </button>
-        </div>
+        </motion.div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
           {/* Aside desktop */}
           <aside className="hidden lg:block">
-            <div className="sticky top-24 rounded-[--radius-md] bg-surface p-5 shadow-lg shadow-black/25 ring-1 ring-border-strong">
+            <motion.div
+              initial={reduce ? { opacity: 0 } : { opacity: 0, x: -18, filter: "blur(6px)" }}
+              whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+              viewport={{ once: false, amount: 0.2, margin: "0px 0px -80px 0px" }}
+              transition={{ duration: 0.6, delay: 0.12, ease: [0.23, 1, 0.32, 1] }}
+              className="sticky top-24 rounded-[--radius-md] bg-gradient-to-b from-elevated to-surface p-5 shadow-[var(--shadow-amb)] ring-1 ring-border-strong"
+            >
               {filtros}
-            </div>
+            </motion.div>
           </aside>
 
           {/* Panel mobile */}
@@ -293,7 +327,7 @@ export function Catalogo() {
                 transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
                 className="overflow-hidden lg:hidden"
               >
-                <div className="rounded-[--radius-md] bg-surface p-5 shadow-lg shadow-black/25 ring-1 ring-border-strong">
+                <div className="rounded-[--radius-md] bg-gradient-to-b from-elevated to-surface p-5 shadow-[var(--shadow-amb)] ring-1 ring-border-strong">
                   {filtros}
                 </div>
               </motion.div>
@@ -311,15 +345,23 @@ export function Catalogo() {
                 className="grid grid-cols-1 gap-4 xs:grid-cols-2 xl:grid-cols-3"
               >
                 <AnimatePresence mode="popLayout">
-                  {gridItems.map((v) => (
+                  {gridItems.map((v, i) => (
                     <motion.div
                       layout={!reduce}
                       key={v.id}
                       onClick={markInteracted}
-                      initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
+                      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-                      transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
+                      transition={{
+                        duration: 0.3,
+                        ease: [0.23, 1, 0.32, 1],
+                        // Cascada sutil de entrada (cap a 8 para no acumular
+                        // demasiado retraso en grillas grandes). El reflow de
+                        // `layout` va sin delay para que filtrar no se sienta lento.
+                        delay: reduce ? 0 : Math.min(i, 8) * 0.035,
+                        layout: { duration: 0.3, ease: [0.23, 1, 0.32, 1] },
+                      }}
                     >
                       <VehiculoCard vehiculo={v} variant="compacta" />
                     </motion.div>

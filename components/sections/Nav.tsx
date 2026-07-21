@@ -57,26 +57,21 @@ function Wordmark() {
 export function Nav() {
   const reduce = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
-  const [hidden,   setHidden]   = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    let last = window.scrollY;
     let ticking = false;
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
-        const y = window.scrollY;
-        setScrolled(y > 24);
-        setHidden(y > 300 && y > last && !menuOpen);
-        last = y;
+        setScrolled(window.scrollY > 24);
         ticking = false;
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [menuOpen]);
+  }, []);
 
   return (
     <header
@@ -87,9 +82,7 @@ export function Nav() {
            overlay full-screen quede SIEMPRE por encima de G-whatsapp-float
            (z-40) y G-sticky-cta (z-45) — ambos son stacking contexts
            hermanos más abajo en el DOM y ganarían el empate en z-40. */
-        menuOpen ? "z-[60]" : "z-40",
-        "transition-transform duration-500 ease-[var(--ease-out)]",
-        hidden ? "-translate-y-full" : "translate-y-0"
+        menuOpen ? "z-[60]" : "z-40"
       )}
     >
       <div
@@ -125,7 +118,7 @@ export function Nav() {
               <li key={l.href}>
                 <AnchorLink
                   href={l.href}
-                  className="group relative text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-muted transition-colors duration-200 hover:text-cloud"
+                  className="group relative text-[0.8rem] font-bold uppercase tracking-[0.12em] text-cloud/85 drop-shadow-[0_2px_5px_rgba(0,0,0,0.9)] transition-colors duration-200 hover:text-cloud"
                 >
                   {l.label}
                   <span

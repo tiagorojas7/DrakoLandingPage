@@ -54,31 +54,37 @@ const MODOS = [
 type Accent = "blue" | "wpp" | "neutral";
 
 const S: Record<Accent, {
-  surface: string; badge: string; accent: string; chip: string; chipIcon: string; ringActive: string;
+  surface: string; badge: string; iconTile: string; accent: string; chip: string; chipIcon: string; ringActive: string; bar: string;
 }> = {
   blue: {
     surface: "bg-[#0c1018]",
     badge:   "bg-flag/[0.16] text-[#7fa4ff] ring-flag/30",
-    accent:  "text-[#7fa4ff]",
-    chip:    "border-flag/20 bg-flag/[0.06] text-[#a8c2ff]",
-    chipIcon:"text-[#7fa4ff]",
+    iconTile:"bg-flag/[0.14] text-[#8fb0ff] ring-flag/25",
+    accent:  "text-[#8fb0ff]",
+    chip:    "border-flag/25 bg-flag/[0.08] text-[#b8ccff]",
+    chipIcon:"text-[#8fb0ff]",
     ringActive: "ring-flag/60",
+    bar: "linear-gradient(90deg, transparent, rgba(143,176,255,0.9) 50%, transparent)",
   },
   wpp: {
     surface: "bg-[#091210]",
     badge:   "bg-wpp/[0.16] text-wpp ring-wpp/30",
+    iconTile:"bg-wpp/[0.14] text-wpp ring-wpp/25",
     accent:  "text-wpp",
-    chip:    "border-wpp/20 bg-wpp/[0.06] text-wpp",
+    chip:    "border-wpp/25 bg-wpp/[0.08] text-[#5fe39a]",
     chipIcon:"text-wpp",
     ringActive: "ring-wpp/60",
+    bar: "linear-gradient(90deg, transparent, rgba(37,211,102,0.9) 50%, transparent)",
   },
   neutral: {
     surface: "bg-surface",
     badge:   "bg-white/[0.08] text-cloud ring-border-strong",
-    accent:  "text-muted",
-    chip:    "border-border-strong bg-white/[0.04] text-cloud",
-    chipIcon:"text-muted-2",
+    iconTile:"bg-white/[0.07] text-cloud ring-border-strong",
+    accent:  "text-cloud",
+    chip:    "border-border-strong bg-white/[0.05] text-cloud",
+    chipIcon:"text-muted",
     ringActive: "ring-white/30",
+    bar: "linear-gradient(90deg, transparent, rgba(244,242,242,0.7) 50%, transparent)",
   },
 };
 
@@ -115,12 +121,13 @@ export function Financiacion() {
   const cardVariants: Variants = reduce
     ? { hidden: { opacity: 0 }, show: { opacity: 1 } }
     : {
-        hidden: { opacity: 0, y: 22, filter: "blur(5px)" },
+        hidden: { opacity: 0, y: 30, scale: 0.97, filter: "blur(6px)" },
         show: {
           opacity: 1,
           y: 0,
+          scale: 1,
           filter: "blur(0px)",
-          transition: { duration: 0.6, ease: EASE },
+          transition: { duration: 0.62, ease: EASE },
         },
       };
 
@@ -157,7 +164,7 @@ export function Financiacion() {
         </Reveal>
 
         {/* 3 cards: fila plana en mobile, abanico/stack progresivo en desktop al ir clickeando */}
-        <Stagger className="mt-16 flex flex-col gap-6 md:flex-row md:items-stretch md:gap-6">
+        <Stagger gap={0.13} className="mt-16 flex flex-col gap-6 md:flex-row md:items-stretch md:gap-6">
           {MODOS.map((m, idx) => {
             const s = S[m.accent];
             const isActive = activeIndices.includes(idx);
@@ -210,14 +217,22 @@ export function Financiacion() {
                   }
                   transition={{ duration: 0.45, ease: EASE }}
                   className={cn(
-                    "flex h-full cursor-pointer flex-col gap-6 rounded-[--radius-lg] p-8 transition-all duration-300",
+                    "relative flex h-full cursor-pointer flex-col gap-6 overflow-hidden rounded-[--radius-lg] p-8 transition-all duration-300",
                     s.surface,
                     isActive
                       ? cn("ring-2 shadow-2xl shadow-black/40", s.ringActive)
                       : "ring-1 ring-border"
                   )}
                 >
-                  {/* Numeral badge + ícono monolínea */}
+                  {/* Hairline superior en el color de la opción — ancla la identidad
+                      cromática para comparar las 3 formas de un vistazo. */}
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-x-0 top-0 h-px transition-opacity duration-300"
+                    style={{ background: s.bar, opacity: isActive ? 1 : 0.55 }}
+                  />
+
+                  {/* Numeral badge + ícono en tile de color */}
                   <div className="flex items-center gap-3">
                     <span
                       className={cn(
@@ -228,12 +243,15 @@ export function Financiacion() {
                       {m.num}
                     </span>
                     <motion.span
-                      className={s.accent}
+                      className={cn(
+                        "grid h-11 w-11 shrink-0 place-items-center rounded-[--radius-sm] ring-1",
+                        s.iconTile
+                      )}
                       aria-hidden
                       animate={
                         !anyActive && !reduce
-                          ? { opacity: [0.75, 1, 0.75] }
-                          : { opacity: 1 }
+                          ? { scale: [1, 1.06, 1], opacity: [0.85, 1, 0.85] }
+                          : { scale: 1, opacity: 1 }
                       }
                       transition={
                         !anyActive && !reduce
