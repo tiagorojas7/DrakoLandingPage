@@ -1,11 +1,10 @@
 "use client";
 
 import { useRef, useEffect, useState, useCallback } from "react";
-import { ArrowLeft, ArrowRight, ArrowDown } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft, ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { VehiculoCard } from "@/components/ui/VehiculoCard";
 import { AnchorLink } from "@/components/ui/AnchorLink";
 import { Reveal } from "@/components/motion/Reveal";
-import { Isotipo } from "@/components/brand/Isotipo";
 import { destacados } from "@/data/vehiculos";
 import { cn } from "@/lib/cn";
 
@@ -20,21 +19,21 @@ function CinemaCard({
   vehiculo,
   index,
   priority,
-  containerRef,
 }: {
   vehiculo: (typeof destacados)[0];
   index: number;
   priority: boolean;
-  containerRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
     const card = cardRef.current;
-    const container = containerRef.current;
-    if (!card || !container) return;
+    if (!card) return;
 
+    /* Root = viewport (null): funciona igual para el scroll horizontal
+       en mobile/tablet y para la grilla contenida en desktop — la card
+       se revela cuando entra al viewport real. */
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -42,18 +41,18 @@ function CinemaCard({
           io.disconnect();
         }
       },
-      { root: container, threshold: 0.15 }
+      { threshold: 0.2 }
     );
     io.observe(card);
     return () => io.disconnect();
-  }, [containerRef]);
+  }, []);
 
-  const delay = index * 0.06;
+  const delay = index * 0.08;
 
   return (
     <div
       ref={cardRef}
-      className="w-[300px] shrink-0 md:w-[360px]"
+      className="w-[300px] shrink-0 md:w-[360px] lg:w-full lg:shrink"
       style={{
         filter: revealed
           ? "grayscale(0) brightness(1)"
@@ -178,34 +177,55 @@ export function Showcase() {
         </p>
       </div>
 
-      {/* Header */}
+      {/* Header — título e intro a la izquierda; CTA a la derecha, alineado a
+          la base del título (título-izq / acción-der: patrón organizado que
+          llena el lado derecho que antes quedaba con texto suelto). */}
       <div className="container-drk relative">
         <Reveal>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
+          <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-xl">
               <p className="eyebrow text-drako">Destacados de la semana</p>
               <h2 className="mt-3 font-display text-display-md font-black uppercase leading-none text-cloud">
                 Las joyas <span className="text-drako">del salón</span>
               </h2>
+              <p className="mt-4 max-w-md text-lead text-muted">
+                Seleccionados uno por uno. Recién importados, listos para entregar.
+              </p>
             </div>
-            <p className="max-w-xs text-lead text-muted">
-              Seleccionados uno por uno. Recién importados, listos para entregar.
-            </p>
+
+            <AnchorLink
+              href="#S6-catalogo"
+              className="group inline-flex shrink-0 items-center gap-2 self-start rounded-[--radius-pill] px-5 py-3 text-[0.9rem] font-semibold text-cloud ring-1 ring-border-strong transition-all hover:bg-white/[0.04] hover:ring-drako/50 md:self-auto"
+            >
+              Ver todo el stock
+              <ArrowRight
+                size={16}
+                weight="bold"
+                className="text-drako transition-transform group-hover:translate-x-0.5"
+              />
+            </AnchorLink>
           </div>
         </Reveal>
       </div>
 
-      {/* Slider horizontal full-width */}
-      <div className="relative mt-7">
-        {/* Fade izquierdo */}
+      {/* Autos — desktop: triptico de 3 columnas que llena el ancho (sin
+          espacio muerto a la derecha, sin scroll). Mobile/tablet: scroll
+          horizontal con drag + flechas. Mismo componente, layout responsive. */}
+      <div className="container-drk relative mt-10">
+        {/* Fades laterales — solo mientras hay scroll (mobile/tablet) */}
         <div
           aria-hidden
-          className="pointer-events-none absolute left-0 top-0 z-10 h-full w-12 bg-gradient-to-r from-carbon to-transparent md:w-20"
+          className={cn(
+            "pointer-events-none absolute left-0 top-0 z-10 h-full w-10 bg-gradient-to-r from-carbon to-transparent transition-opacity lg:hidden",
+            canLeft ? "opacity-100" : "opacity-0"
+          )}
         />
-        {/* Fade derecho */}
         <div
           aria-hidden
-          className="pointer-events-none absolute right-0 top-0 z-10 h-full w-12 bg-gradient-to-l from-carbon to-transparent md:w-20"
+          className={cn(
+            "pointer-events-none absolute right-0 top-0 z-10 h-full w-10 bg-gradient-to-l from-carbon to-transparent transition-opacity lg:hidden",
+            canRight ? "opacity-100" : "opacity-0"
+          )}
         />
 
         <div
@@ -215,43 +235,19 @@ export function Showcase() {
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onClickCapture={onClickCapture}
-          className="flex gap-4 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          style={{
-            cursor: "grab",
-            paddingLeft:  "max(1.25rem, calc(50vw - 700px))",
-            paddingRight: "max(1.25rem, calc(50vw - 700px))",
-          }}
+          className="flex cursor-grab gap-4 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:cursor-default lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:pb-0"
         >
           {destacadosConFoto.map((v, i) => (
-            <CinemaCard
-              key={v.id}
-              vehiculo={v}
-              index={i}
-              priority={i === 0}
-              containerRef={trackRef}
-            />
+            <CinemaCard key={v.id} vehiculo={v} index={i} priority={i === 0} />
           ))}
         </div>
       </div>
 
-      {/* Controles */}
-      <div className="container-drk relative mt-6 flex items-center justify-between">
-        <div className="flex gap-2.5">
-          <NavBtn dir="left"  disabled={!canLeft}  onClick={() => scrollBy(-1)} />
-          <NavBtn dir="right" disabled={!canRight} onClick={() => scrollBy(1)}  />
-        </div>
-
-        <AnchorLink
-          href="#S6-catalogo"
-          className="group inline-flex items-center gap-2 text-[0.9rem] font-semibold text-muted transition-colors hover:text-cloud"
-        >
-          Ver todo el stock
-          <ArrowDown
-            size={17}
-            weight="bold"
-            className="text-drako transition-transform group-hover:translate-y-0.5"
-          />
-        </AnchorLink>
+      {/* Controles de scroll — solo mobile/tablet (en desktop el triptico no
+          scrollea, mostrar flechas deshabilitadas seria ruido). */}
+      <div className="container-drk relative mt-6 flex gap-2.5 lg:hidden">
+        <NavBtn dir="left"  disabled={!canLeft}  onClick={() => scrollBy(-1)} />
+        <NavBtn dir="right" disabled={!canRight} onClick={() => scrollBy(1)}  />
       </div>
     </section>
   );
