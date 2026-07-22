@@ -73,6 +73,15 @@ export function Nav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
   return (
     <header
       className={cn(
@@ -87,7 +96,13 @@ export function Nav() {
     >
       <div
         className={cn(
-          "relative w-full px-5 md:px-8 transition-all duration-500 ease-[var(--ease-out)]",
+          /* z-10: la barra (logo + hamburguesa) es hermana del overlay
+             mobile de abajo, ambos dentro del mismo <header>. Sin z-index
+             explícito acá, "relative" con z-index:auto queda en el mismo
+             nivel de stacking que el overlay ("fixed z-0") y el orden del
+             DOM decide — el overlay, al venir después, pintaba ENCIMA de
+             la barra y tapaba visualmente el botón de cerrar (X). */
+          "relative z-10 w-full px-5 md:px-8 transition-all duration-500 ease-[var(--ease-out)]",
           scrolled
             ? "bg-[rgba(13,11,12,0.88)] backdrop-blur-xl border-b border-border/50 shadow-[0_8px_32px_-8px_rgba(0,0,0,0.5)]"
             : "bg-transparent border-b border-transparent"
@@ -109,11 +124,18 @@ export function Nav() {
           className="grid h-[64px] grid-cols-[1fr_auto_1fr] items-center gap-4"
           aria-label="Navegación principal"
         >
-          {/* Col 1 — logo */}
-          <Wordmark />
+          {/* Col 1 — logo. col-start explícito (no auto-placement): la col 2
+              (links desktop) es display:none en mobile, y un item con
+              display:none se saca ENTERO del auto-placement de grid — sin
+              esto, los 2 items visibles (logo + cta/hamburguesa) caían en
+              las columnas 1 y 2, dejando la 3ra (la de la derecha) vacía y
+              la hamburguesa a mitad de camino en vez de pegada al borde. */}
+          <div className="col-start-1">
+            <Wordmark />
+          </div>
 
           {/* Col 2 — desktop links (centrados) */}
-          <ul className="hidden items-center gap-7 lg:flex" role="list">
+          <ul className="col-start-2 hidden items-center gap-7 lg:flex" role="list">
             {LINKS.map((l) => (
               <li key={l.href}>
                 <AnchorLink
@@ -131,7 +153,7 @@ export function Nav() {
           </ul>
 
           {/* Col 3 — CTA + hamburger (derecha) */}
-          <div className="flex items-center justify-end gap-2.5">
+          <div className="col-start-3 flex items-center justify-end gap-2.5">
             <CtaWhatsApp
               origen="directo"
               variant="compact"
