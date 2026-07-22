@@ -20,7 +20,6 @@ import { CtaFinal } from "@/components/sections/CtaFinal";
 import { Footer } from "@/components/sections/Footer";
 
 import { WhatsappFloat } from "@/components/global/WhatsappFloat";
-import { StickyCta } from "@/components/global/StickyCta";
 import { ScrollDepth } from "@/components/global/ScrollDepth";
 
 /* ============================================================= */
@@ -55,7 +54,6 @@ export default function Home() {
         <Footer />
 
         <WhatsappFloat />
-        <StickyCta />
         <ScrollDepth />
       </SmoothScroll>
       <JsonLd />

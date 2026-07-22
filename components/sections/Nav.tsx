@@ -136,7 +136,7 @@ export function Nav() {
               origen="directo"
               variant="compact"
               label="Escribinos"
-              className="hidden sm:inline-flex"
+              className="hidden lg:inline-flex"
             />
 
             <button

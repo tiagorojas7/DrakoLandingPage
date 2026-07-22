@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, CheckCircle } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import { BrandImage } from "@/components/media/BrandImage";
 import { HeroCtas } from "./hero/HeroCtas";
 import { VerticalCutRevealLines } from "@/components/ui/vertical-cut-reveal";
@@ -23,12 +23,16 @@ export function Hero() {
     >
       {/* Foto outcome a pantalla completa — la foto ES el fondo, 100% del
           hero, sin barras ni recortes de contenedor. La foto es casi
-          cuadrada (1290×1280) y el hero es mucho más ancho que alto en
-          desktop, así que el recorte vertical de object-cover es inevitable
-          en algún punto — se prioriza que el AUTO ENTERO (techo a ruedas)
-          quede dentro del encuadre por sobre el cartel de la fachada.
-          Bajamos un poco la altura del hero en desktop (88vh) para que el
-          contenedor necesite recortar menos verticalmente en total. */}
+          cuadrada (1290×1280).
+          Mobile: el hero (100dvh) es mucho más angosto que alto, así que
+          object-cover ya muestra el alto completo (cartel + auto enteros)
+          y solo recorta a los costados — centramos ese recorte un poco
+          hacia la derecha (58% x) para priorizar el frente del auto sobre
+          el espejo/alerón trasero.
+          Desktop: el hero es mucho más ancho que alto (88vh), ahí el
+          recorte es vertical — se prioriza que el AUTO ENTERO (techo a
+          ruedas) quede dentro del encuadre por sobre el cartel de la
+          fachada, así que bajamos el foco (72% y). */}
       <BrandImage
         src="/hero.jpeg"
         priority
@@ -37,7 +41,7 @@ export function Hero() {
         sublabel="Cliente + su nuevo auto frente al local"
         aspect="auto"
         tone="red"
-        className="absolute inset-0 h-full w-full [&_img]:object-cover [&_img]:object-[center_58%]"
+        className="absolute inset-0 h-full w-full [&_img]:object-cover [&_img]:object-[58%_center] lg:[&_img]:object-[center_72%]"
         rounded="rounded-none"
         sizes="100vw"
       />
@@ -117,17 +121,6 @@ export function Hero() {
             </span>
           </p>
         </div>
-      </div>
-
-      {/* Scroll cue */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-6 z-10 hidden justify-center lg:flex">
-        <span
-          className="flex flex-col items-center gap-1.5 text-muted-2"
-          style={{ animation: "float-soft 2.4s var(--ease-in-out) infinite" }}
-        >
-          <span className="text-[0.65rem] font-semibold uppercase tracking-[0.25em]">Scrolleá</span>
-          <ArrowDown size={16} weight="bold" />
-        </span>
       </div>
 
       {/* Bottom separator — franja bandera */}
